@@ -1,6 +1,8 @@
-# For you to check: names I had to make up in Remake 2
+# Wording added in the remake
 
-No story text was added. These are labels for the new screens.
+All approved. Nothing is waiting for review.
+
+## Labels for the Remake 2 screens
 
 - **Documents screen groups and names** (`story/documents.txt`):
   - *The notebook*: First entry, Second entry, Third entry, Fourth entry, Fifth entry, Sixth entry, Seventh entry, Last page, What you wrote

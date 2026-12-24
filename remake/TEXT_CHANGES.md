@@ -343,4 +343,4 @@ Maggie's notebook entries 1, 2 and 6 were left exactly as written, misspellings 
 - The player writes their own notebook entries about the endings they have reached. Most start as a clue and change once the player has worked that challenge out.
 - Ending 20 has a name: True Ending.
 
-All of it is approved except the new labels in Remake 2. The journal entries are listed in [TEXT_TO_REVIEW.md](TEXT_TO_REVIEW.md).
+All of it is approved. The new labels and the journal entries are listed in [TEXT_TO_REVIEW.md](TEXT_TO_REVIEW.md).
