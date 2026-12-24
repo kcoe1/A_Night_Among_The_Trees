@@ -277,10 +277,10 @@ def title_card():
                 l.c.drawPath(path, paint("#050008", 255))
                 l.c.drawPath(path, paint(hot, 255, width=9))
             at += f.measureText(c) + 12
-    word("A NIGHT", 350, 212, 226, "#ff2a5a", "#ffc0a0")
+    word("A NIGHT", 372, 212, 226, "#ff2a5a", "#ffc0a0")
     word("AMONG THE", 960, 138, 96, "#ff2a5a", "#ffb090")
     word("TREES", 960, 306, 200, "#ff2a5a", "#ffc0a0")
-    Image.fromarray(l.array()).crop((60, 20, 1240, 340)).save(ASSETS / "title.png")
+    Image.fromarray(l.array()).crop((10, 20, 1270, 340)).save(ASSETS / "title.png")
 
 
 def handheld():
