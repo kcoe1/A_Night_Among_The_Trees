@@ -1,0 +1,21 @@
+# number | title | hint (" / " starts a new line) | what the player writes in the notebook | the same, once they have worked it out (blank: no change)
+1 | A Watery Grave | A poor choice is made near a stream. | Those rocks in the creek were way too slippery. How deep is that water, anyway? | Do NOT hop across the rocks. Just run through the creek.
+2 | An Ungrateful Guest | A rude gesture towards the host leads to your demise. | That figure does not like being told no. Be polite, and get out of there. | Be polite, look around, and leave through the window.
+3 | Too Much of a Good Thing | Don't scoop up more than you can swallow. | I should not have gone back for seconds. | One bite of the slop is enough. Do NOT go back for more.
+4 | The Hunter | A stranger may offer you a new life, if you seek it. | I took the hatchet. I can always go back. |
+5 | Harvested | You cannot survive in the cabin for too long. | Don't sit around waiting in that cabin. There has to be another way out. | Don't sit around waiting in that cabin. Go through the window.
+6 | Slip and Fall | Leave rock climbing to the professionals. | I can't climb that rockslide with my bare hands. I need a rope, and something to hook it with. | The grappling hook works! That rockslide is no problem now.
+7 | One Day My Bus Will Come | I will wait, I will wait, for you. | I don't think the real bus is coming. |
+8 | A Sudden Shock | Safety should be a top priority when handling electronics. | The power room floor is wet. I need something to cover my hands. | The power room floor is wet. Wear the gloves!
+9 | The Void | Members only. | The driver wants a bus pass. I think this notebook is it. |
+10 | Eaten by Wolves | The woods are dangerous! / Make sure to not try to go back and then right after getting lost in the woods... | There are wolves in the woods. I need to be careful! | There are wolves in the woods. At least the compass can get me out of there.
+11 | Hunted | The woods are dangerous! / If you've met anyone suspicious... / Make sure to not go straight and then left after getting lost in the woods... | If I run from that figure, they'll find me again. And they don't miss. | That figure was Margaret! Turning on the transmitter brought her back.
+12 | Bear Attack | The woods are dangerous! / If you find a cave, don't go inside... | There's a bear in the cave. I should have gone the other way. | There's a bear in the cave. Go left, not right.
+13 | A Night Among the Trees | The woods are dangerous! / Don't wander around aimlessly for too long... | The trees can move. THE TREES CAN MOVE. | The trees can move. But they won't go near the light at the bus stop.
+14 | Safe and Sound | Surviving tonight is no easy feat. You'll have to face a serious threat. | I made it home, dog and all. So why am I back here? |
+15 | Photographic Evidence | Surviving tonight is no easy feat. You'll have to face a serious threat. / And it'd be sweet if you got a photo of that serious threat. | I had proof! Then the camera went missing. I know I didn't misplace it. |
+16 | Safe and Sound... and rich! | Surviving tonight is no easy feat. You'll have to face a serious threat. / Hopefully you find something that will make getting past tonight worth it. | I sold that diamond. I was rich! So why am I on a bus? |
+17 | Safe and Sound... and rich! And you have photographic evidence! | Surviving tonight is no easy feat. You'll have to face a serious threat. / Hopefully you find something that will make getting past tonight worth it. / And it'd be sweet if you got a photo of that serious threat. | I was rich, AND I had a picture of it. That was a good one. |
+18 | Rule Breaker | When visiting strangers, it's best to follow their rules. | Follow Ms. Ravenlock's rules. ALL of them. | Follow the rules, and Ms. Ravenlock is a pretty good host. She even gave me a gift.
+19 | Decapitation | Don't head into a fight unprepared! | Don't try to catch an axe. There has to be something better in that lab. | Forget the axe. Thermal, fully ionized. That's the one.
+20 | True Ending |  | Margaret and I made it out. I hope she likes Oregon. |
