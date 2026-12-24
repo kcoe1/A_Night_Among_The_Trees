@@ -1,6 +1,7 @@
 """Checks the story for loose ends, then plays it at random. Run: python -m unittest"""
 
 import json
+import os
 import random
 import sys
 import unittest
@@ -9,8 +10,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+
+import pygame                                       # noqa: E402
+
 from trees import engine, look                       # noqa: E402
 from trees.engine import Ask, Choose, Game           # noqa: E402
+from trees.pages import PaperPage                   # noqa: E402
 from trees.story import load_story                  # noqa: E402
 
 STORY = load_story(ROOT)
@@ -72,7 +78,48 @@ class StoryTest(unittest.TestCase):
         self.assertEqual(list(STORY.endings), list(range(1, 21)))
 
 
+    def test_every_ending_has_a_journal_entry(self):
+        for ending in STORY.endings.values():
+            self.assertTrue(ending.title and ending.entry, ending.number)
+
+
+class JournalTest(unittest.TestCase):
+    def test_titles_share_a_page_with_their_text(self):
+        pygame.init()
+        pygame.display.set_mode((10, 10))
+        for seed in range(25):
+            endings = random.Random(seed).sample(list(STORY.endings.values()), 20)
+            for scale in (.7, 1, 1.5):
+                page, written = PaperPage("player", False, 0), []
+                page._write_line = lambda sheet, text, *_: written.append((id(sheet), text))
+                for ending in endings:
+                    page.write(ending.title, heading=True)
+                    page.write(ending.entry)
+                    page.write("")
+                page._picture(scale)
+                rows = iter(written)
+                for ending in endings:
+                    title = body = ""
+                    while title != ending.title:
+                        sheet, text = next(rows)
+                        title = f"{title} {text}".strip()
+                    title_sheet = sheet
+                    while body != ending.entry:
+                        sheet, text = next(rows)
+                        if not body:
+                            self.assertEqual(sheet, title_sheet, ending.title)
+                        body = f"{body} {text}".strip()
+
+
 class PlayTest(unittest.TestCase):
+    def test_journal_catches_up_once(self):
+        game = Game(STORY)
+        game.state.endings = [13, 1, 1]
+        self.assertEqual(game.number("unwritten"), 2)
+        list(game._do_write(None))
+        self.assertEqual(game.state.written, [13, 1])
+        self.assertEqual(game.number("unwritten"), 0)
+
     def test_random_nights_never_stop(self):
         found = set()
         for seed in range(400):
@@ -119,6 +166,7 @@ class PlayTest(unittest.TestCase):
                             event = next(script)
                         self.assertEqual(event.options, before)
                         self.assertEqual(game.state.items, items)
+                        self.assertNotEqual(game.art, "game_over")
                         self.assertEqual(game.state.endings, deaths)
                         tried += 1
                         break

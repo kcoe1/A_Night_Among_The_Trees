@@ -6,6 +6,7 @@ from . import TITLE, look, progress
 from . import engine as events
 from .audio import Audio
 from .engine import Game
+from .light import Light
 from .pages import PaperPage
 from .panels import ArtPanel, ChoicePanel, SidePanel, StoryPanel
 from .paths import RESOURCES
@@ -40,7 +41,7 @@ class App:
         self.place = "title"
         self.now = 0.0
         self.page = None            # a sheet of paper held up in front
-        self.colours = look.PLACES["title"]
+        self.light = Light(look.PLACES["title"])
         self.mood = None
 
         self.waiting = None         # the event we are waiting on
@@ -72,7 +73,7 @@ class App:
 
     def on_say(self, event):
         if self.page:
-            self.page.write(event.text)
+            self.page.write(event.text, event.heading)
             return
         # a new paragraph starts after every pause or answer
         if self.paragraph_over:
@@ -285,32 +286,23 @@ class App:
                 and self.menu.time_left(self.now) <= 0:
             self.answer(None)
 
-    def blend_colours(self, seconds):
-        """Drifts towards the colours of this moment, so the light never jumps."""
-        target = look.PLACES[self.place] if self.mood is None else look.LIGHTS[self.mood]
-        if self.colours != target:
-            part = min(1, seconds * 3)
-            blended = tuple(tuple(a + (b - a) * part for a, b in zip(old, new))
-                            for old, new in zip(self.colours, target))
-            near = all(abs(a - b) < 1 for old, new in zip(blended, target)
-                       for a, b in zip(old, new))
-            self.colours = target if near else blended
-
     def draw(self):
         width, height = self.screen.get_size()
         self.scale = scale = min(width / DESIGN_SIZE[0], height / DESIGN_SIZE[1])
-        background, panel, art_colour = self.colours
+        self.light.shift(look.PLACES[self.place] if self.mood is None else look.LIGHTS[self.mood],
+                         self.now)
+        background, panel, ink = self.light.layers((width, height), self.now)
         mouse = pygame.mouse.get_pos()
-        self.screen.fill(background)
+        self.screen.blit(background, (0, 0))
         edge = round(18 * scale)
         side_width = round(262 * scale)
         side = pygame.Rect(width - side_width - edge, edge, side_width, height - 2 * edge)
         main = pygame.Rect(edge, edge, side.x - 2 * edge, height - 2 * edge)
 
         art = pygame.Rect(main.x, main.y, main.w, round(main.h * .46))
-        pygame.draw.rect(self.screen, panel, art)
-        self.art.draw(self.screen, art.inflate(-edge * 2, -edge), art_colour, self.now)
-        pygame.draw.rect(self.screen, panel, side)
+        self.screen.blit(panel, art, art)
+        self.art.draw(self.screen, art.inflate(-edge * 2, -edge), ink, self.now)
+        self.screen.blit(panel, side, side)
         self.side.draw(self.screen, side.inflate(-edge * 2, -edge * 2), scale, mouse,
                        self.game.state, self.audio.muted, self.quick)
 
@@ -356,7 +348,6 @@ class App:
         while self.running:
             passed = min(self.clock.tick(60) / 1000, .25)
             self.now += passed
-            self.blend_colours(passed)
             for event in pygame.event.get():
                 self.handle(event)
             self.update()

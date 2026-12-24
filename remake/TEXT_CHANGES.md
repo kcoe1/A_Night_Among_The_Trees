@@ -321,5 +321,14 @@ Maggie's notebook entries 1, 2 and 6 were left exactly as written, misspellings 
 - Reading the note at the back of the notebook in the gift shop now waits for you instead of closing after 6 seconds.
 - The window's colours follow the story (danger, blood, creek, cave, power on, plasma, sunrise and so on).
 
-No new story text has been added. Wording that isn't from the original, and drafts waiting for a yes
-or no, are in [TEXT_TO_REVIEW.md](TEXT_TO_REVIEW.md).
+- The newspaper has a photo of the festival and its name, Mountain Gazette, across the top.
+- Some scenes now show one of your drawings where a leftover one used to stay up: the chase to the creek,
+  the later parts of the tree chase, and the sunrise at the bus stop.
+
+## New text
+
+- Six more reflections on the bus (slop, factory manager, Ms. Ravenlock's gift, dog, diamond, "strangely familiar").
+- The player writes their own notebook entries about the endings they have reached.
+- Ending 20 has a name: True Ending.
+
+The wording still waiting for your approval is in [TEXT_TO_REVIEW.md](TEXT_TO_REVIEW.md).

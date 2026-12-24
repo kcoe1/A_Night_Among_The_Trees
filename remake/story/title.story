@@ -8,6 +8,7 @@ scene main
     goto title_menu
 
 scene title_menu
+    backdrop title
     > Ready to walk among the trees?
     if power_starts > 0
         > You will now start the game with electricity turned on!

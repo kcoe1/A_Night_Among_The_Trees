@@ -252,6 +252,7 @@ scene chase_with_margaret_2
             die 13
 
 scene chase_with_margaret_3
+    backdrop run
     > The moving tree starts gaining on you both...
     wait 3
     > And the plasma gun is still warming up. It's a little over halfway.
@@ -277,6 +278,7 @@ scene chase_with_margaret_3
     goto chase_with_margaret_4
 
 scene chase_with_margaret_4
+    backdrop run
     > You look ahead and see a steep cliffside stretching out in front of you and Margaret.
     wait 3
     > It's about 11 feet high.
@@ -404,6 +406,7 @@ scene keep_going
             goto keep_going
 
 scene for_now
+    backdrop road
     > Exhausted, you and Margaret return to the bus stop.
     wait 3
     music coastal_drive loop

@@ -254,6 +254,7 @@ scene chased_choice
             goto too_slow
 
 scene log
+    backdrop woods_figure
     > As you run, a large log blocks your path.
     wait 3
     > What would you like to do?

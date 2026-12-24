@@ -144,6 +144,7 @@ scene chase_2
             die 13
 
 scene chase_3
+    backdrop run
     if not has bus compass
         > You keep running but soon realize that it's meaningless.
         > You have no way of finding your way out of these woods.
@@ -186,6 +187,7 @@ scene chase_3
         goto chase_4
 
 scene chase_4
+    backdrop run
     > You look ahead and see a steep cliffside stretching out in front of you.
     wait 3
     > It's about 11 feet high.
@@ -246,6 +248,7 @@ scene chase_4
             goto caught_by_tree
 
 scene chase_5
+    backdrop run
     > You run as fast as you can, but the moving tree is gaining ground with each step.
     wait 3
     > It seems the tree will reach you within a matter of seconds.
@@ -285,6 +288,7 @@ scene victory
     > And when you open them again...
     wait 3
     mood dawn
+    backdrop road
     music sunrise loop
     > You see the sun coming up.
     wait 3

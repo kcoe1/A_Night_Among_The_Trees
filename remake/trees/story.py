@@ -33,6 +33,7 @@ class Ending:
     number: int
     title: str
     hint: str
+    entry: str          # what the player writes about it in the notebook
 
 
 @dataclass
@@ -45,7 +46,7 @@ class Story:
 SIMPLE = {"goto", "call", "give", "take", "mark", "unmark", "art", "backdrop",
           "wait", "fadeout", "volume", "music", "count", "video", "read",
           "die", "ending", "list", "silence", "replay", "start", "rewind", "resume",
-          "remember", "forget", "page", "mood"}
+          "remember", "forget", "page", "mood", "write"}
 MENUS = {"ask", "offer", "pick"}
 
 
@@ -162,8 +163,8 @@ def parse_endings(text):
     endings = {}
     for line in text.splitlines():
         if line.strip() and not line.startswith("#"):
-            number, title, hint = (p.strip() for p in line.split("|"))
-            endings[int(number)] = Ending(int(number), title, hint.replace(" / ", "\n"))
+            number, title, hint, entry = (p.strip() for p in line.split("|"))
+            endings[int(number)] = Ending(int(number), title, hint.replace(" / ", "\n"), entry)
     return endings
 
 

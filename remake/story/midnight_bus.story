@@ -382,6 +382,22 @@ scene girl_bus
             goto girl_convo
 
 scene seat
+    if unwritten = 1
+        > You open the notebook to a blank page near the back.
+        wait 3
+        > Your hand starts moving before you know what it's writing.
+        wait 3
+        > It's about something that hasn't happened tonight. But you remember it.
+        write entries
+        wait 5
+    elif unwritten > 1
+        > You open the notebook to the blank pages near the back.
+        wait 3
+        > Your hand fills one page. And then another.
+        wait 3
+        > They're about things that haven't happened tonight. But you remember every one of them.
+        write entries
+        wait 5
     > What would you like to do?
     choose I would like to...
         * Reflect on your current situation.
@@ -430,6 +446,30 @@ scene reflect
         > These woods are unnerving. It's so easy to get lost.
         > You wonder if you've gone straight, right, left, right, back yet.
         wait 6
+    if marked cabin
+        > And whatever that slop was, you never want to taste it again.
+        > Hopefully it stays down.
+        wait 6
+    if marked keypad
+        > Come to think of it, you've never actually met the factory manager.
+        > Has anyone?
+        wait 6
+    if has Ms. Ravenlock's gift
+        > Ms. Ravenlock sure was something.
+        > What could this key even be for?
+        wait 6
+    if marked friend
+        > At least you made a friend tonight.
+        > What a good dog.
+        wait 6
+    if has huge diamond
+        > And you have a giant diamond in your pocket.
+        > That doesn't make up for all of this, but it helps.
+        wait 6
+    if deaths > 0
+        > This all feels strangely familiar.
+        > You must just be tired.
+        wait 6
     > And to top it all off you are now riding a mysterious bus.
     wait 3
     > You stare out the window sprinkled with rain, contemplating the night's events.
@@ -475,6 +515,10 @@ scene notebook
             > This is what it reads:
             wait 3
             goto entry_eight
+        * [written > 0] Read what you wrote.
+            > This is what it reads:
+            wait 3
+            goto own_entries
         * Do something else.
             > You decide to do something else.
             goto seat
@@ -661,3 +705,9 @@ scene buses_am_i_right
     > She stares out the window.
     wait 3
     goto girl_convo
+
+scene own_entries
+    page player
+    list entries
+    read Press enter when you're done reading.
+    goto notebook

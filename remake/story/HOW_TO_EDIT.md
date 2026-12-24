@@ -38,7 +38,7 @@ Lines starting with `#` are notes for you.
 | `read Press enter when ready.` | Waits until the player has finished reading. |
 
 Kinds of `page`: `maggie_child`, `maggie_older`, `margaret_1985`, `margaret` and `margaret_lost` (one person,
-growing up), `alexandra` (the lab), `report` (typed) and `newspaper` (the first line is the headline).
+growing up), `alexandra` (the lab), `player`, `report` (typed) and `newspaper` (the first line is the headline).
 
 ## Remembering things
 
@@ -64,7 +64,8 @@ ending has been found), `steps > 7`, `endings = 0`. Join them with `not`, `and`,
 | `call SCENE` | Plays another scene, then comes back. |
 | `die 7` | The player dies and reaches ending 7. |
 
-The endings are in `endings.txt`: number, title and hint, separated by `|`.
+The endings are in `endings.txt`: number, title, hint and what the player writes about it in the
+notebook, separated by `|`.
 
 After a change, start the game with `python play.py`. If something doesn't fit, the message
 names the file and line. `python -m unittest discover tests` checks the whole story.

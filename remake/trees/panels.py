@@ -6,55 +6,59 @@ from . import look
 
 
 class ArtPanel:
-    FADE = 0.35
+    FADE = 0.7          # one drawing melts into the next
 
     def __init__(self, art):
         self.art = art
         self.name = None
+        self.before = None
         self.shown_at = 0
         self.frame = None       # a video frame, while a tape is playing
         self._cache = {}
 
     def show(self, name, now):
         if name != self.name:
-            self.name, self.shown_at = name, now
+            self.before, self.name, self.shown_at = self.name, name, now
 
-    def _render(self, size, colour):
-        key = (self.name, size, colour)
+    def _render(self, name, size):
+        """The drawing in white, as large as fits. The light colours it later."""
+        key = (name, size)
         if key in self._cache:
             return self._cache[key]
-        lines = self.art[self.name].split("\n")
+        lines = self.art[name].split("\n")
         columns = max(map(len, lines))
-        points = 8
         for points in range(40, 7, -1):
             face = look.font("art", points)
             if (face.size("M")[0] * columns <= size[0]
                     and face.get_linesize() * len(lines) <= size[1]
                     and points <= size[1] // 14):
                 break
-        face = look.font("art", points)
         width, height = face.size("M")[0], face.get_linesize()
         picture = pygame.Surface((width * columns, height * len(lines)), pygame.SRCALPHA)
         for row, line in enumerate(lines):
             if line.strip():
-                picture.blit(face.render(line, True, colour), (0, row * height))
+                picture.blit(face.render(line, True, (255, 255, 255)), (0, row * height))
         if len(self._cache) > 40:
             self._cache.clear()
         self._cache[key] = picture
         return picture
 
-    def draw(self, screen, box, colour, now):
+    def draw(self, screen, box, ink, now):
         if self.frame:
             picture = self.frame
             scale = min(box.w / picture.get_width(), box.h / picture.get_height())
             picture = pygame.transform.smoothscale(
                 picture, (int(picture.get_width() * scale), int(picture.get_height() * scale)))
-        elif self.name:
-            picture = self._render(box.size, colour)
-            picture.set_alpha(int(255 * min(1, (now - self.shown_at) / self.FADE)))
-        else:
+            screen.blit(picture, picture.get_rect(center=box.center))
             return
-        screen.blit(picture, picture.get_rect(center=box.center))
+        part = min(1, (now - self.shown_at) / self.FADE)
+        for name, strength in ((self.before, 1 - part), (self.name, part)):
+            if name and strength > 0:
+                picture = self._render(name, box.size).copy()
+                place = picture.get_rect(center=box.center)
+                picture.blit(ink, (0, 0), place, pygame.BLEND_RGB_MULT)
+                picture.set_alpha(round(255 * strength))
+                screen.blit(picture, place)
 
 
 class StoryPanel:

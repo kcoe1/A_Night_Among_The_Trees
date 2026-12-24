@@ -1,47 +1,61 @@
 # Text for you to approve
 
-Part 1 is short button and label wording that is in the game now, because the new features need it.
-Part 2 is drafts. **None of part 2 is in the game.** Say which numbers to keep, change or drop.
+Everything here is in the game now, because you asked for it, but the wording is mine until you say it's right.
+Tell me what to change, or edit it yourself in the file named.
 
-## 1. In the game now, not in your original
+## Writing in the notebook (`story/midnight_bus.story`, scene `seat`)
 
-After dying, one menu replaces the typed questions:
+When the player sits down and has reached one new ending since they last sat there:
 
-1. "The trees are waiting..."
-2. "Go back to just before it happened."
-3. "Begin the night again."
-4. "Get a hint for one of the endings."
-5. "Return to the title screen."
+> You open the notebook to a blank page near the back.
+> Your hand starts moving before you know what it's writing.
+> It's about something that hasn't happened tonight. But you remember it.
 
-Elsewhere:
+When there is more than one:
 
-6. Title screen: "Continue where you left off."
-7. Research base: "Say something out loud."
-8. Hint list: "No, thanks."
-9. Walkthrough: "Next set of questions.", "Previous page.", "Return to the title screen."
-10. Around the edges: "You are carrying", "nothing yet", "Endings found", "Sound", "Reread: quick / slow",
-    "Full screen", "space to skip", "Continue", "Press space to turn the page."
+> You open the notebook to the blank pages near the back.
+> Your hand fills one page. And then another.
+> They're about things that haven't happened tonight. But you remember every one of them.
 
-## 2. Drafts: more to reflect on in the bus
+The new choice in the notebook: "Read what you wrote."
 
-Each would only appear if that thing happened tonight.
+## What the player writes (`story/endings.txt`, last column)
 
-11. Woke up in the cabin: "And whatever that slop was, you never want to taste it again. / Hopefully it stays down."
-12. Tried the manager's office keypad: "Come to think of it, you've never actually met the factory manager. / Has anyone?"
-13. Talked with the girl until she got off: "You hope that girl made it home. / You didn't even get her name."
-14. Played with the dog: "At least you made a friend tonight. / What a good dog."
-15. Has the diamond: "And you have a giant diamond in your pocket. / That doesn't make up for all of this, but it helps."
-16. Has Ms. Ravenlock's gift: "Ms. Ravenlock sure was something. / What could this key even be for?"
-17. Has the camera but no film: "You have a camera, but no film. / That figures."
-18. Has died before: "This all feels strangely familiar. / You must just be tired."
+Each entry has the ending's name as its title. No numbers are shown.
 
-## 3. An idea: your own entry in the notebook
+- **A Watery Grave**: Do NOT hop across the rocks. Just run through the creek.
+- **An Ungrateful Guest**: That figure does not like being told no. Be polite, and get out of there.
+- **Too Much of a Good Thing**: One bite of the slop is enough. Do NOT go back for more.
+- **The Hunter**: I took the hatchet. I don't really want to write about it.
+- **Harvested**: Don't sit around waiting in that cabin. Try the window.
+- **Slip and Fall**: I can't climb that rockslide with my bare hands. I need a rope, and something to hook it with.
+- **One Day My Bus Will Come**: The bus isn't coming. Stop waiting for it.
+- **A Sudden Shock**: The power room floor is wet. Find some gloves first!
+- **The Void**: The driver wants a bus pass. I think this notebook is it.
+- **Eaten by Wolves**: There are wolves in the woods. Going back and then right was a bad idea.
+- **Hunted**: If I run from that figure, they'll find me again. And they don't miss.
+- **Bear Attack**: There's a bear in the cave. Go left, not right.
+- **A Night Among the Trees**: The trees can move. THE TREES CAN MOVE. At least it doesn't seem to like the light.
+- **Safe and Sound**: I made it home, dog and all. So why am I back here?
+- **Photographic Evidence**: I got a picture of it! Now if I could just find that camera.
+- **Safe and Sound... and rich!**: I sold that diamond. I was rich! So why am I on a bus?
+- **Safe and Sound... and rich! And you have photographic evidence!**: I was rich, AND I had a picture of it. That was a good one.
+- **Rule Breaker**: Follow Ms. Ravenlock's rules. ALL of them.
+- **Decapitation**: Don't try to catch an axe. There has to be something better in that lab.
+- **True Ending**: Margaret and I made it out. I hope she likes Oregon.
 
-The girl on the bus says that anything you write there can only be read there. So the player could find a
-page in their own handwriting, with one line for each ending they have reached. Three samples:
+## Short labels you haven't mentioned yet
 
-19. Ending 1: "Do NOT hop across the rocks. Just run through the creek."
-20. Ending 7: "The bus isn't coming. Stop waiting for it."
-21. Ending 8: "The power room floor is wet. Find some gloves first!"
+- Title screen: "Continue where you left off."
+- Research base: "Say something out loud."
+- Hint list: "No, thanks."
+- Walkthrough: "Next set of questions.", "Previous page.", "Return to the title screen."
+- Around the edges: "You are carrying", "nothing yet", "Endings found", "Sound", "Reread: quick / slow",
+  "Full screen", "space to skip", "Continue", "Press space to turn the page."
 
-If you like the idea, you could write these or I can draft all twenty for you to go over.
+## Settled
+
+- The menu after dying, and the reflections on the slop, the factory manager, the dog, the diamond,
+  Ms. Ravenlock's gift and "strangely familiar": approved, in the game.
+- The reflections on the girl and on the empty camera: turned down, not in the game.
+- Ending 20 is called "True Ending".

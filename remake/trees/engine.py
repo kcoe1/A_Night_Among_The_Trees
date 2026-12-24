@@ -23,6 +23,7 @@ UNLISTED = -1       # the player pressed a number that isn't on the menu
 @dataclass
 class Say:
     text: str
+    heading: bool = False
 
 
 @dataclass
@@ -119,6 +120,7 @@ class State:
     numbers: dict = field(default_factory=dict)
     memories: dict = field(default_factory=dict)
     endings: list = field(default_factory=list)
+    written: list = field(default_factory=list)     # endings in the player's own journal
 
 
 class Game:
@@ -173,6 +175,10 @@ class Game:
     def number(self, name):
         if name == "endings":
             return len(self.state.endings)
+        if name == "written":
+            return len(self.state.written)
+        if name == "unwritten":
+            return len(set(self.state.endings) - set(self.state.written))
         if name == "checkpoint":
             return int(self.checkpoint is not None)
         if name == "saved_night":
@@ -255,14 +261,15 @@ class Game:
         state.numbers = {**moment["numbers"], **lasting}
         self.place = self.scene.place
         yield Place(self.place)
-        self.mood = moment["mood"]
+        self.mood, self.art = moment["mood"], moment["art"]
+        self.music, self.recent = moment["music"], moment["recent"]
         if self.mood:
             yield Mood(self.mood)
         if moment["music"]:
             yield Music(*moment["music"])
         if moment["art"]:
             yield Backdrop(moment["art"])
-        for line in moment["recent"]:
+        for line in list(self.recent):
             yield Say(line)
         steps, at = self.calls[-1][-1]
         if steps[at].seconds:
@@ -280,7 +287,7 @@ class Game:
         in_a_night = self.place not in OUTSIDE_PLACES
         items, memories = self.carried
         return {
-            "endings": self.state.endings,
+            "endings": self.state.endings, "written": self.state.written,
             "numbers": {k: v for k, v in self.state.numbers.items() if k in LASTING},
             "items": items, "memories": memories, "fingerprint": self.fingerprint,
             "night": self.checkpoint if in_a_night else self.saved_night,
@@ -288,6 +295,7 @@ class Game:
 
     def restore(self, saved):
         self.state.endings = [n for n in saved.get("endings", []) if n in self.story.endings]
+        self.state.written = [n for n in saved.get("written", []) if n in self.state.endings]
         self.state.numbers = dict(saved.get("numbers", {}))
         self.state.items = list(saved.get("items", []))
         self.state.memories = dict(saved.get("memories", {}))
@@ -420,10 +428,23 @@ class Game:
         self.carried = (list(self.state.items), copy.deepcopy(self.state.memories))
         yield from ()
 
+    def _do_write(self, step):
+        """"write entries": the player's journal catches up with the endings so far."""
+        for number in self.state.endings:
+            if number not in self.state.written:
+                self.state.written.append(number)
+        yield from ()
+
     def _do_list(self, step):
         if step.value == "items":
             for item in self.state.items:
                 yield Say(item)
+        elif step.value == "entries":
+            for number in self.state.written:
+                ending = self.story.endings[number]
+                yield Say(ending.title, heading=True)
+                yield Say(ending.entry)
+                yield Say("")
         else:
             for number in self.state.endings:
                 title = self.story.endings[number].title

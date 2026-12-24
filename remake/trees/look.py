@@ -60,13 +60,14 @@ HANDS = {
     "margaret": ("Caveat.ttf", 1.08, (34, 46, 98), 0),
     "margaret_lost": ("Caveat.ttf", 1.2, (30, 30, 40), 1),
     "alexandra": ("ShadowsIntoLight.ttf", 1.1, (26, 34, 52), 0),    # Alexandra G., at the lab
+    "player": ("Kalam-Regular.ttf", .94, (32, 58, 60), 0),
     "typed": ("CourierPrime.ttf", .82, (36, 36, 38), 0),
-    "printed": ("Spectral-Medium.ttf", .74, (40, 38, 36), 0),
+    "printed": ("Tinos-Regular.ttf", .74, (40, 38, 36), 0),
 }
 
 # What a "page" line can ask for: (kind of paper, writing)
 PAGES = {name: ("notebook", name) for name in HANDS if name.startswith("ma")}
-PAGES.update(report=("office", "typed"), alexandra=("office", "alexandra"),
+PAGES.update(player=("notebook", "player"), report=("office", "typed"), alexandra=("office", "alexandra"),
              newspaper=("newsprint", "printed"))
 PAPER = {"notebook": (238, 230, 206), "office": (232, 232, 226), "newsprint": (212, 206, 190)}
 RULE, MARGIN = (176, 194, 208), (214, 128, 122)
