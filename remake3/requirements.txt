@@ -1,0 +1,5 @@
+pygame==2.6.1
+moderngl==5.13.0
+numpy==2.2.6
+pyinstaller==6.16.0
+pefile==2023.2.7; sys_platform == "win32"

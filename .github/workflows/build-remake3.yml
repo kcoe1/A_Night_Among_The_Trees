@@ -1,0 +1,25 @@
+name: Build the rental (Remake 3)
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ["remake3/**", ".github/workflows/build-remake3.yml"]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: remake3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover tests
+      - run: python -m PyInstaller --noconfirm game.spec
+      - uses: actions/upload-artifact@v4
+        with:
+          name: A Night Among the Trees 3
+          path: remake3/dist/*.exe
