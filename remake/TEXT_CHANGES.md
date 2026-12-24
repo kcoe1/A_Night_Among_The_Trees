@@ -291,6 +291,8 @@ Maggie's notebook entries 1, 2 and 6 were left exactly as written, misspellings 
 ### Other
 
 - Title screen: "Tress" is now "Trees".
+- Both termination notices: "31 NOVEMBER 2004" is now "30 NOVEMBER 2004".
+- Credits: "Costal Drive" is now "Coastal Drive".
 - Hints for endings 14 to 17: "Suriving" is now "Surviving".
 - Endings 12, 13, 18 and 19 now have quotes around their titles, like the others.
 - Lines you had split by hand to fit the console are joined; the window wraps them.
