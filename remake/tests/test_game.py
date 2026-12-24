@@ -120,6 +120,35 @@ class PlayTest(unittest.TestCase):
         self.assertEqual(game.state.written, [13, 1])
         self.assertEqual(game.number("unwritten"), 0)
 
+    def test_journal_keeps_the_order_things_happened(self):
+        game = Game(STORY)
+
+        def ride(*reached):
+            """Reaches some endings, then sits on the bus and reads the journal."""
+            game.state.endings.extend(reached)
+            game.calls = []
+            game._enter("seat")
+            script = game.play()
+            event = next(script)
+            while not isinstance(event, Choose):
+                event = next(script)
+            game.calls = []
+            game._enter("own_entries")
+            titles, script = [], game.play()
+            for event in script:
+                if isinstance(event, engine.Read):
+                    return titles
+                if isinstance(event, engine.Say) and event.heading:
+                    titles.append(event.text)
+
+        names = {n: e.title for n, e in STORY.endings.items()}
+        self.assertEqual(ride(13), [names[13]])
+        self.assertEqual(ride(7, 2), [names[n] for n in (13, 7, 2)])
+        saved = json.loads(json.dumps(game.export()))
+        game = Game(STORY)
+        game.restore(saved)
+        self.assertEqual(ride(13, 1), [names[n] for n in (13, 7, 2, 1)])
+
     def test_random_nights_never_stop(self):
         found = set()
         for seed in range(400):
