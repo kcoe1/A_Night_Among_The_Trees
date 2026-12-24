@@ -8,15 +8,18 @@ import time
 import pygame
 
 from .audio import Audio
-from .game import CH_44, CH_97, CH_NOW, Game
+from .game import CH_07, CH_44, CH_97, CH_NOW, Game
 from .paths import ASSETS, keep_folder
 from .render import LOW, Renderer
-from .world import FAIR, World
+from .side_two import SideTwo
+from .world import HOUSE, World
 
 TITLE = "A Night Among the Trees"
 PAPER, HOT, DIM = (236, 246, 232), (255, 92, 92), (150, 178, 160)
 SCREEN_HOLE = (82, 128, 368, 270)       # where the glass is in handheld.png
-CHANNEL_NAMES = {CH_NOW: "03", CH_97: "97", CH_44: "44"}
+CHANNEL_NAMES = {CH_NOW: "03", CH_97: "97", CH_44: "44", CH_07: "07"}
+SIDES = {1: Game, 2: SideTwo}
+LIT = ("stop", "shop", "then", "bus1", "bus2", "bus3", "porch", "hall1", "hall2", "study", "study2", "cabin", "sink", "exit")
 TRACKING = [("GOOD", .55), ("WORN", 1.0), ("CLEAN", .18)]
 
 
@@ -65,8 +68,7 @@ class App:
 
     def _attract(self):
         """The title plays over a slow look at the woods."""
-        for name, lamp in self.world.lamps.items():
-            lamp[5] = name in ("stop", "shop", "then", "bus1", "bus2", "bus3")
+        self.turn_to(1)
         self.quiet = Game(self.world, Silence())
         q = self.quiet
         q.talk = q.line = None
@@ -83,9 +85,9 @@ class App:
     # --- menus ---
 
     def title_rows(self):
-        rows = [("PLAY", self.begin)]
+        rows = [("PLAY SIDE ONE", self.begin), ("PLAY SIDE TWO", lambda: self.begin(2))]
         if Game.saved():
-            rows = [("PLAY FROM WHERE YOU STOPPED", self.resume), ("REWIND TO THE START", self.begin)]
+            rows = [("PLAY FROM WHERE YOU STOPPED", self.resume)] + rows
         return rows + self.option_rows() + [("EJECT", self.quit)]
 
     def pause_rows(self):
@@ -109,22 +111,31 @@ class App:
         except OSError:
             pass
 
-    def begin(self):
+    def begin(self, side=1):
         Game.forget()
-        self._start()
+        self._start(side)
         self.audio.music("midnight_bus", .55)
 
     def resume(self):
         data = Game.saved()
-        self._start()
+        self._start(data.get("side", 1))
         self.audio.hush(.5)
         self.game.load(data)
 
-    def _start(self):
+    def turn_to(self, side):
+        """Puts a side of the tape in, with its lights as they were at the start."""
+        if self.world.side != side:
+            self.world = World(side)
+            self.renderer.load(self.world)
         for name, lamp in self.world.lamps.items():
-            lamp[5] = name in ("stop", "shop", "then", "bus1", "bus2", "bus3")
+            lamp[5] = name in LIT
+        for door in self.world.doors.values():
+            door.open = door.want = 0.0
+
+    def _start(self, side=1):
+        self.turn_to(side)
         self.audio.play("clunk")
-        self.game = Game(self.world, self.audio)
+        self.game = SIDES[side](self.world, self.audio)
         self.game.fade = 1.0
         self.mode, self.jump = "play", 1.0
         self.grab(True)
@@ -220,7 +231,9 @@ class App:
             g.watching = False
         elif event.type == pygame.KEYDOWN:
             k = event.key
-            if k == pygame.K_ESCAPE:
+            if g.asking and k != pygame.K_ESCAPE:
+                self._keypad(event)
+            elif k == pygame.K_ESCAPE:
                 self.mode, self.menu = "pause", 0
                 self.grab(False)
             elif g.choices and k in (pygame.K_UP, pygame.K_w, pygame.K_DOWN, pygame.K_s):
@@ -237,6 +250,16 @@ class App:
                 g.change_channel()
             elif k == pygame.K_TAB:
                 g.watching = not g.watching
+
+    def _keypad(self, event):
+        g = self.game
+        if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_e):
+            g.press_on()
+        elif event.key == pygame.K_BACKSPACE:
+            g.code = g.code[:-1]
+        elif event.unicode and event.unicode in "0123456789" and len(g.code) < 8:
+            g.code += event.unicode
+            self.audio.play("click", .6)
 
     def steps(self):
         keys = pygame.key.get_pressed()
@@ -300,9 +323,13 @@ class App:
         if what == "video":
             frame = min(len(self.tape_frames) - 1, int(t * 15))
             s.blit(pygame.transform.smoothscale(pygame.image.load(str(self.tape_frames[frame])), (320, 180)), (0, 0))
+        elif what == "blue":
+            s.fill((14, 24, 150))
+            for i, w in enumerate(("SIDE TWO", "PLAY >")):
+                s.blit(self.fonts[40].render(w, False, (230, 240, 255)), (24, 20 + i * 112))
         elif what in ("load", "ready", "end"):
             s.fill((10, 20, 120) if what == "load" else (0, 0, 0))
-            words = {"load": ["PLAY", ""], "ready": ["PLAYER 1", "READY"], "end": ["END OF SIDE ONE", "TURN TAPE OVER"]}[what]
+            words = {"load": ["PLAY", ""], "ready": ["PLAYER 1", "READY"], "end": ["END OF SIDE ONE", "TURN TAPE OVER"] if g.SIDE == 1 else ["END OF SIDE TWO", "TAPE 2 FOLLOWS"]}[what]
             for i, w in enumerate(words):
                 if what != "ready" or int(t * 3) % 2 == 0 or i == 0:
                     text = self.fonts[40].render(w, False, (230, 240, 255) if what == "load" else (255, 90, 90))
@@ -363,7 +390,7 @@ class App:
     def _title(self):
         self.words.blit(self.title, self.title.get_rect(midtop=(320, 34)))
         self._rows(self.title_rows(), 206)
-        self.write("SIDE ONE", 28, 326, 16, DIM)
+        self.write("A RENTAL. DUE BACK JAN 2 1998", 28, 326, 16, DIM)
         self.write("BE KIND, REWIND", 612 - self.fonts[16].size("BE KIND, REWIND")[0], 326, 16, DIM)
 
     def _pause(self):
@@ -384,7 +411,7 @@ class App:
         self.write(clock, 28, 38, 16, DIM)
         counter = f"{int(g.time) // 3600:01d}:{int(g.time) // 60 % 60:02d}:{int(g.time) % 60:02d}"
         self.write(counter, 612 - self.fonts[20].size(counter)[0], 20)
-        names = [n for n, f in (("LILY TURNER", "lily"), ("PHILIP ANDREWS", "philip")) if g.flags.get(f)]
+        names = [n for f, n in g.PEOPLE if g.flags.get(f)]
         for i, n in enumerate(names):
             self.write(n, 612 - self.fonts[16].size(n)[0], 40 + i * 14, 16, (255, 214, 150))
         if g.light or g.battery < .98:
@@ -416,6 +443,13 @@ class App:
         for y in range(92):
             shade.fill((0, 0, 0, int(190 * min(1, y / 34))), (0, y, LOW[0], 1))
         self.words.blit(shade, (0, 268))
+        if g.asking:
+            pygame.draw.rect(self.words, (16, 12, 6, 240), (206, 128, 228, 84))
+            pygame.draw.rect(self.words, (232, 180, 84, 255), (206, 128, 228, 84), 1)
+            self.write(g.asking, 320, 136, 16, (232, 180, 84), True)
+            self.write(g.code + ("_" if int(self.now * 2) % 2 else " "), 320, 156, 40, (255, 214, 130), True)
+            self.write("TYPE THE NUMBER, THEN ENTER", 320, 302, 20, DIM, True)
+            return
         if g.choices:
             top = 326 - 19 * len(g.choices)
             for i, option in enumerate(g.choices):
@@ -423,7 +457,7 @@ class App:
                 self.write(("> " if on else "  ") + option, 96, top + i * 19, 20, (255, 240, 190) if on else DIM)
             return
         words = g.line[:int(g.shown)]
-        colour = {"GIRL": (255, 176, 190), "DRIVER": (206, 178, 255)}.get(g.speaker, PAPER)
+        colour = {"GIRL": (255, 176, 190), "DRIVER": (206, 178, 255), "MS. RAVENLOCK": (255, 206, 150)}.get(g.speaker, PAPER)
         lines = self.wrapped(g.line, 470)
         if g.speaker:
             self.write(g.speaker, 86, 282, 16, DIM)
@@ -441,7 +475,12 @@ class App:
         hole = [int(v * self.frame_scale) for v in SCREEN_HOLE]
         place = pygame.Rect(x + hole[0], y + hole[1], hole[2] + 2, hole[3] + 2)
         flip = g.time - (g.flags.get("flip") or -9)
-        if self.small_picture and flip > .22:
+        off_air = g.channel == CH_07 and math.hypot(g.x - HOUSE[0], g.z - HOUSE[1]) > 16
+        if off_air and flip > .22:          # nobody's home on this one
+            for i, c in enumerate(((190, 190, 190), (190, 190, 30), (30, 190, 190), (30, 190, 30), (190, 30, 190), (190, 30, 30), (30, 30, 190))):
+                self.words.fill(c, (place.x + i * place.w // 7, place.y, place.w // 7 + 1, place.h))
+            self.write("VISITING HOURS ARE OVER", place.centerx, place.centery - 8, 16, PAPER, True)
+        elif self.small_picture and flip > .22:
             self.words.blit(pygame.transform.scale(self.small_picture, place.size), place)
         else:
             for yy in range(0, place.h, 3):
@@ -451,6 +490,8 @@ class App:
         self.words.blit(self.frame, (x, y))
         if flip < 2.6 or g.channel != CH_NOW:
             self.write(f"CH {CHANNEL_NAMES[g.channel]}", place.x + 12, place.y + 8, 26, (130, 255, 140))
+        if g.channel == CH_07 and not off_air and int(self.now / 3) % 3 == 0:
+            self.write("(APPLAUSE)", place.centerx, place.bottom - 26, 16, (255, 236, 170), True)
         if g.channel == CH_97:
             self.write("OCT 4 1997", place.x + 12, place.bottom - 26, 16, (255, 230, 170))
 

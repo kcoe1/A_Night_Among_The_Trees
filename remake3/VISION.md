@@ -14,11 +14,13 @@ seven left behind, bring it to the stop, and say their name.
 ## Side one (playable now)
 The bus, the tape, the stop, the fair, the Lonely Beaver, the campfire. Lily Turner and Philip Andrews.
 
-## Ideas for side two
-- **Ms. Ravenlock's house**, always candlelit, on her own channel: *Visiting Hours*. The rules on the door still count.
-  Mary Heart used to clean there.
-- **The cabin** and the stranger, who sets a place for you at the table. Dave Peters.
-- **The factory.** The planks in the yard are warm. Carol McClain.
+## Side two (playable now)
+The other side of the road.
+- **Ms. Ravenlock's house**, on its own channel: *Visiting Hours*. The rules on the door count, and one of them is
+  something you have to do with your own eyes. Mary Heart dusted there. The glasses on Ms. Ravenlock's nose are Mary's.
+- **The factory**, where you work. The planks are warm. Carol McClain never got to clock out.
+- **The cabin.** Dave Peters listened to the search party get further away.
+- The girl on the bus tells you what she did, and gets off to face it.
 
 ## Ideas for side three
 - **The Project's base**, found by following the hum on channel 44. The place that made the seven into one.
@@ -27,4 +29,4 @@ The bus, the tape, the stop, the fair, the Lonely Beaver, the campfire. Lily Tur
   He can only take people back to where they were left. So you say what nobody riding this bus ever wants.
 - **The lamp.** And the sixth empty seat.
 
-The surprise about the stranger is not hinted at anywhere in side one. A test checks that.
+The surprise about the stranger is not hinted at anywhere on either side. A test checks that nobody says the names.

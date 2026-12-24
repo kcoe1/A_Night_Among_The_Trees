@@ -11,7 +11,7 @@ from .world import BUS, FAIR, FIRE, HUM, NOW, SHOP, STOP, THEN
 
 WALK, RUN = 2.7, 4.7
 EYE = 1.62
-CH_NOW, CH_97, CH_44 = 0, 1, 2
+CH_NOW, CH_97, CH_44, CH_07 = 0, 1, 2, 3
 HIDING = [(FAIR[0] - 17, FAIR[1] + 2.2), (FAIR[0] + 9.6, FAIR[1] - 18), (FAIR[0] + 13, FAIR[1] + 11.6), (FAIR[0] - 8, FAIR[1] - 25)]
 CAP_AT = (FAIR[0] - 25.5, FAIR[1] + 5)
 
@@ -25,6 +25,11 @@ class Spot:
 
 
 class Game:
+    """What both sides of the tape share, and all of side one."""
+    SIDE = 1
+    PEOPLE = (("lily", "LILY TURNER"), ("philip", "PHILIP ANDREWS"))
+    WAY = -1            # the woods are to the north
+
     def __init__(self, world, audio):
         self.world, self.audio = world, audio
         self.random = random.Random()
@@ -52,7 +57,14 @@ class Game:
         self.ended = False
         self.queue = []                 # [(when, what to do)]
         self.fog = [.22, .08, .42]
+        self.asking, self.code = None, ""    # a keypad, and what has been typed
+        self.seated = False
+        self.words_after_rewind = None
+        self.aboard = []                # who else is on the bus
+        self.open()
         self.spots = self._spots()
+
+    def open(self):
         self.say(story.wake)
         self.hints = list(story.CONTROLS)
 
@@ -62,7 +74,7 @@ class Game:
         return self.stage == stage
 
     def names(self):
-        return [n for n in ("lily", "philip") if self.flags.get(n)]
+        return [n for n, _ in self.PEOPLE if self.flags.get(n)]
 
     def say(self, conversation, *more, then=None):
         self.talk = conversation(self, *more)
@@ -73,10 +85,14 @@ class Game:
         try:
             step = self.talk.send(answer)
         except StopIteration:
-            self.talk = self.line = self.choices = None
+            self.talk = self.line = self.choices = self.asking = None
             then, self.after_talk = self.after_talk, None
             if then:
                 then()
+            return
+        self.asking, self.code = (step["code"], "") if isinstance(step, dict) else (None, "")
+        if self.asking:
+            self.choices = self.line = None
             return
         self.choices = step if isinstance(step, list) else None
         self.speaker, words = step if isinstance(step, tuple) else ("", step)
@@ -86,7 +102,9 @@ class Game:
 
     def press_on(self):
         """The player wants the next line."""
-        if self.choices:
+        if self.asking:
+            self._next(self.code)
+        elif self.choices:
             self._next(self.pick)
         elif self.line and self.shown < len(self.line):
             self.shown = len(self.line)
@@ -110,15 +128,37 @@ class Game:
         self.flags[who] = True
         self.audio.play("found", .9)
         self.audio.play("five_notes", .4)
-        self.announce(f"{name}   {len(self.names())} OF 2 ON THIS TAPE", 6)
+        self.announce(f"{name}   {len(self.names())} OF {len(self.PEOPLE)} ON THIS SIDE", 6)
+        self.kept(who)
+        self.save()
+
+    def kept(self, who):
         if who == "philip" or len(self.names()) == 2:
             self.wake_thing()
-        self.save()
 
     def later(self, seconds, action):
         self.queue.append((self.time + seconds, action))
 
     # --- what can be used ---
+
+    def shared_spots(self):
+        """On the bus, and at the stop."""
+        s, bx, bz = self.words(), BUS[0], BUS[1]
+        talk = lambda c: lambda g: g.say(c)
+        on_bus = lambda g: g.stage in ("bus", "home")
+        out = lambda g: g.stage == "road"
+        sx, sz = STOP
+        return [
+            Spot("driver", bx + 5.0, 1.15, bz - .72, "TALK TO THE DRIVER", talk(s.driver_talk), on_bus, 2.6),
+            Spot("poster", sx + 2.35, 1.5, sz - .74, "READ", talk(s.poster), out, 3.0),
+            Spot("schedule", sx - 1.95, 1.6, sz - .78, "READ", talk(s.schedule), out, 3.0),
+            Spot("bench", sx - .4, .7, sz - .45, "WAIT FOR THE BUS", talk(s.bench_wait), lambda g: out(g) and g.flags.get("has_tv"), 3.0),
+            Spot("board", 4.05, 1.4, -1.3, "GET ON", Game.board, lambda g: g.at("coming") and g.bus_at and g.bus_at[0] == 0, 3.4, wide=.7),
+        ]
+
+    def words(self):
+        """The module with this side's writing in it."""
+        return story
 
     def _spots(self):
         s, bx, bz = story, BUS[0], BUS[1]
@@ -127,17 +167,13 @@ class Game:
         out = lambda g: g.stage == "road"
         tv = lambda flag: (lambda g: out(g) and not g.flags.get(flag))
         sx, sz = STOP
-        spots = [
+        return self.shared_spots() + [
             Spot("tape", bx - 3.4, .62, bz + .84, "TAKE THE TAPE", talk(s.tape_box), lambda g: g.at("bus") and not g.flags.get("has_tape")),
             Spot("girl", bx - .35, 1.05, bz - .85, "TALK", talk(s.girl_talk), on_bus, 2.0),
-            Spot("driver", bx + 5.0, 1.15, bz - .72, "TALK TO THE DRIVER", talk(s.driver_talk), on_bus, 2.6),
             Spot("player", bx + 2.05, 1.6, bz, "PLAY THE TAPE", Game.play_tape, lambda g: g.at("bus") and g.flags.get("has_tape") and not g.flags.get("played"), 2.3),
             Spot("empty", bx + 2.05, 1.6, bz, "LOOK", talk(s.player_empty), lambda g: g.at("bus") and not g.flags.get("has_tape"), 2.3),
             Spot("window", bx - 3.4, 1.25, bz - 1.3, "LOOK OUT", talk(s.window), lambda g: g.at("bus"), 1.8),
             Spot("tv", sx + .9, .62, sz - .42, "PICK IT UP", talk(s.handheld), tv("has_tv"), 3.2),
-            Spot("poster", sx + 2.35, 1.5, sz - .74, "READ", talk(s.poster), out, 3.0),
-            Spot("schedule", sx - 1.95, 1.6, sz - .78, "READ", talk(s.schedule), out, 3.0),
-            Spot("bench", sx - .4, .7, sz - .45, "WAIT FOR THE BUS", talk(s.bench_wait), lambda g: out(g) and g.flags.get("has_tv"), 3.0),
             Spot("mitten", *self._low(HIDING[3], .35), "PICK IT UP", talk(s.mitten), lambda g: out(g) and g.flags.get("lily_seen", 0) == 4 and not g.flags.get("lily"), 3.5),
             Spot("cap", *self._low(CAP_AT, .35), "PICK IT UP", talk(s.cap), lambda g: out(g) and g.flags.get("philip_seen") and not g.flags.get("philip"), 3.5),
             Spot("generator", self.world.generator[0], .8, self.world.generator[1], "USE", talk(s.generator), out, 3.2),
@@ -147,9 +183,7 @@ class Game:
             Spot("fire", FIRE[0], .3, FIRE[1], "LIGHT IT", talk(s.fire), out, 2.6),
             Spot("note", FIRE[0] + 2.5, .5, FIRE[1] + 1.4, "READ", talk(s.note), out, 2.4),
             Spot("foil", FIRE[0] + 2.5, .5, FIRE[1] - .3, "TAKE", talk(s.foil), lambda g: tv("has_foil")(g) and g.flags.get("has_tv"), 3.0),
-            Spot("board", 4.05, 1.4, -1.3, "GET ON", Game.board, lambda g: g.at("coming") and g.bus_at and g.bus_at[0] == 0, 3.4, wide=.7),
         ]
-        return spots
 
     @staticmethod
     def _low(at, y):
@@ -243,6 +277,7 @@ class Game:
     def _home(self):
         self.stage = "home"
         self.flags["fading"] = None
+        self.aboard = [("lily", -1.9, .82, .02, .78), ("philip", -3.45, -.82, -.28, .9)]
         self.fade = 1.0
         self.x, self.z, self.yaw, self.pitch = BUS[0] + 3.2, BUS[1] + .1, -math.pi / 2, 0
         self.bus_at = None
@@ -318,9 +353,16 @@ class Game:
         x, z = self.x if x is None else x, self.z if z is None else z
         return any(l[5] and n != "then" and math.hypot(l[0] - x, l[2] - z) < l[3] * part for n, l in self.world.lamps.items())
 
+    def no_entry(self, x, z):
+        """Where the thing in the trees can't go: into light, or under a roof."""
+        return self.in_light(x, z, .80) or any(a - 1.5 < x < b + 1.5 and c - 1.5 < z < d + 1.5 for a, b, c, d in self.world.inside)
+
     def wake_thing(self):
         """It stands on the path you came by. There is another way round, past the campfire."""
         self.thing = [16.0, -57.0, 0.0]
+        self._chase()
+
+    def _chase(self):
         self.audio.play("wood_creak", .9)
         self.later(2.2, lambda: self.audio.music("chase", .42))
         self.later(4, lambda: self.announce("GET BACK TO THE STOP", 6))
@@ -334,9 +376,9 @@ class Game:
             self.battery = max(0, self.battery - dt * .11)
         speed = 0 if held else 1.0 if far > 40 else 3.4 if far > 24 else 3.0
         nx, nz = t[0] + dx / max(far, .1) * speed * dt, t[1] + dz / max(far, .1) * speed * dt
-        if self.in_light(nx, nz, .80):              # it won't cross into the light, only walk around it
+        if self.no_entry(nx, nz):              # it won't cross into the light, only walk around it
             nx, nz = t[0] - dz / max(far, .1) * 1.4 * dt, t[1] + dx / max(far, .1) * 1.4 * dt
-            if self.in_light(nx, nz, .80):
+            if self.no_entry(nx, nz):
                 nx, nz = t[0] - dx / max(far, .1) * 3 * dt, t[1] - dz / max(far, .1) * 3 * dt
         moved = math.hypot(nx - t[0], nz - t[1])
         before = int(t[2] / 2.5)
@@ -355,10 +397,11 @@ class Game:
             self.caught()
         return far
 
-    def caught(self):
+    def caught(self, words=None):
+        self.words_after_rewind = words
         self.rewinding = 0.0
         self.takes += 1
-        self.talk = self.line = self.choices = None
+        self.talk = self.line = self.choices = self.asking = None
         self.audio.hush(.1)
         self.audio.play("whirr", 1)
         self.watching = False
@@ -373,14 +416,14 @@ class Game:
             self.thing = [self.x + math.sin(a) * 38, self.z - math.cos(a) * 38, 0.0]
             self.audio.music("chase", .42)
         self.audio.play("clunk", .8)
-        self.announce(story.REWOUND[(self.takes - 2) % len(story.REWOUND)], 5)
+        self.announce(self.words_after_rewind or story.REWOUND[(self.takes - 2) % len(story.REWOUND)], 6)
         self.next_stranger = self.time + 6
 
     def _stranger(self, dt):
         """Stands where you're about to look. Gone if you look for long."""
         if self.stranger is None:
             away, clear = self.world.ground_at(self.x, self.z)
-            if self.time > self.next_stranger and self.z < -22 and clear < .3 and not self.talk and not self.in_light():
+            if self.time > self.next_stranger and self.z * self.WAY > 22 and clear < .3 and not self.talk and not self.in_light():
                 a = self.yaw + self.random.choice((-1, 1)) * self.random.uniform(.18, .5)
                 far = self.random.uniform(13, 18)
                 x, z = self.x + math.sin(a) * far, self.z - math.cos(a) * far
@@ -430,8 +473,11 @@ class Game:
         if self.battery <= 0:
             self.light = False
         busy = self.talk or self.flags.get("fading") or (self.flags.get("played") and self.stage == "bus")
-        if not busy:
+        if not busy and not self.seated:
             self._walk(dt, move, run)
+        for door in self.world.doors.values():
+            door.move(dt)
+        self.happen(dt)
         static = 0.0
         if self.stage in ("road", "coming"):
             self._bus_on_road()
@@ -445,6 +491,9 @@ class Game:
                 self.battery = min(1, self.battery + dt * .12)
         self.static += (static - self.static) * min(1, dt * 2.5)
         self._listen(dt)
+
+    def happen(self, dt):
+        """Whatever only this side of the tape does."""
 
     def _walk(self, dt, move, run):
         fx, fz = move
@@ -505,19 +554,22 @@ class Game:
         else:
             levels["forest"] = .5 * (1 - self.static * .6)
             levels["buzz"] = .22 * near(self.world.lamps["stop"][0], self.world.lamps["stop"][2], 13) * self.world.lamps["stop"][5]
-            if self.flags.get("power"):
-                levels["generator"] = .5 * near(*self.world.generator, 26)
+            self.sounds(levels, near)
             if self.bus_at:
                 levels["engine"] = .7 * near(self.bus_at[0], 0, 40)
             if self.thing:
                 levels["hum"] = .75 * near(self.thing[0], self.thing[1], 44)
         if self.lift > .5:
             levels["static"] = levels.get("static", 0) + .07
-            if self.channel == CH_97:
-                levels["crowd"] = .3 * near(*FAIR, 46)
             if self.channel == CH_44:
                 levels["hum"] = max(levels.get("hum", 0), .35)
         self.audio.hold(dt, **levels)
+
+    def sounds(self, levels, near):
+        if self.flags.get("power"):
+            levels["generator"] = .5 * near(*self.world.generator, 26)
+        if self.lift > .5 and self.channel == CH_97:
+            levels["crowd"] = .3 * near(*FAIR, 46)
 
     def channels(self):
         return [CH_NOW, CH_97] + ([CH_44] if self.flags.get("has_foil") else [])
@@ -536,18 +588,26 @@ class Game:
         if self.stage in ("bus", "home"):
             return [.22, .08, .42], .02
         near = lambda x, z, a, b: min(1, max(0, (b - math.hypot(self.x - x, self.z - z)) / (b - a)))
-        c, thick = [.075, .40, .255], .034
-        for want, amount, t in (([.10, .34, .36], min(1, max(0, (self.z + 26) / 18)), .026), ([.42, .22, .08], near(*FAIR, 22, 44), .027),
-                                ([.30, .17, .07] if self.flags.get("fire") else [.12, .30, .26], near(*FIRE, 8, 20), .036)):
+        c, thick, places = self.airs(near)
+        for want, amount, t in places:
             c = [a + (b - a) * amount for a, b in zip(c, want)]
             thick += (t - thick) * amount
         if self.bus_at:
-            k = max(0, 1 - abs(self.bus_at[0] - self.x) / 46) * min(1, max(0, (self.z + 30) / 20))
+            k = max(0, 1 - abs(self.bus_at[0] - self.x) / 46) * min(1, max(0, (30 - abs(self.z)) / 20))
             c = [a + (b - a) * k for a, b in zip(c, (.24, .10, .50))]
         if self.thing:
             k = max(0, 1 - math.hypot(self.thing[0] - self.x, self.thing[1] - self.z) / 30)
             c = [a + (b - a) * k for a, b in zip(c, (.52, .10, .05))]
         return c, thick
+
+    def airs(self, near):
+        """The usual colour and thickness of the air, then the places that change it."""
+        return [.075, .40, .255], .034, (
+            ([.10, .34, .36], min(1, max(0, (self.z + 26) / 18)), .026), ([.42, .22, .08], near(*FAIR, 22, 44), .027),
+            ([.30, .17, .07] if self.flags.get("fire") else [.12, .30, .26], near(*FIRE, 8, 20), .036))
+
+    def roofed(self):
+        return any(a < self.x < b and c < self.z < d for a, b, c, d in self.world.inside)
 
     def view(self, channel=CH_NOW):
         _, thick = self._mood()
@@ -555,6 +615,10 @@ class Game:
         fog, ambient = self.fog, [.23 + f * .20 for f in self.fog]
         if channel == CH_97:
             fog, thick, ambient = (.85, .22, .42), .026, (.34, .16, .22)
+        elif channel == CH_07:
+            fog, thick, ambient = (.95, .62, .30), .008, (1.35, 1.0, .72)
+        elif self.roofed():
+            ambient = [a * .55 for a in ambient]
         if inside:
             ambient = (.11, .065, .17)
         bob = math.sin(self.walked * 4.4)
@@ -574,10 +638,13 @@ class Game:
             yaw=self.yaw + r.uniform(-1, 1) * wobble * .4 + math.sin(self.time * .7) * .003,
             pitch=self.pitch + math.sin(self.time * .9) * .003 + r.uniform(-1, 1) * wobble * .4,
             tilt=math.sin(self.walked * 2.2) * .005, fov=74 if channel == CH_NOW else 50, time=self.time,
-            fog=fog, ambient=ambient, density=thick, moon=(.25, .36, -1),
+            fog=fog, ambient=ambient, density=thick, moon=(.25, .36, self.WAY), power=self.supply(), doors=[(d.x, d.z, d.turn) for d in self.world.doors.values()],
             flash=(1.0 if self.light and self.battery > 0 else 0.0) * (1 if self.battery > .15 or r.random() > .3 else .3),
             channel=channel, lamps=lamps, indoors=inside, bus=self.bus_at,
             ride=0 if self.stage == "bus" and self.flags.get("played") and self.screen == "ready" and self.time - self.screen_time > 2.6 else .55)
+
+    def supply(self):
+        return 0.0
 
     def actors(self):
         """Everything that moves or comes and goes."""
@@ -587,17 +654,35 @@ class Game:
             bx, bz = BUS
             sway = .012 * math.sin(t * 2.3)
             add("driver", bx + 5.0, bz - .72, .52, 1, .10)
-            add("passenger", bx - .35, bz - .85 + sway, .40, 1, .12)
+            if not f.get("girl_gone"):
+                add("passenger", bx - .35, bz - .85 + sway, .40, 1, .12)
             if not f.get("has_tape") and self.stage == "bus":
                 add("tape", bx - 3.42, bz + .82, .44, 1, .35)
-            if self.stage == "home":
-                add("lily", bx - 1.9, bz + .82, .02, .78, .35)
-                add("philip", bx - 3.45, bz - .82, -.28, .9, .35)
+            for name, x, z, y, scale in self.aboard:
+                add(name, bx + x, bz + z, y, scale, .35)
             return out
         lamp = self.world.lamps["stop"]
         if lamp[5]:
             add("light", lamp[0], lamp[2], 4.6, 3.2, 1.75)
             add("light", lamp[0], lamp[2], 5.7, .9, 2.2)
+        if self.bus_at and self.bus_at[0] < 60:
+            for side in (-.95, .95):
+                out.append(("light", self.bus_at[0] + 6.0, .1, side, 1.8, 1.9, 0, 0, .9))
+        if self.stranger:
+            x, z = self.stranger[:2]
+            out.append(("stranger", x, -.05, z, 1, 0, 0, -1 if self.channel == CH_44 else 0, .1))
+        if self.thing:
+            x, z, stride = self.thing
+            bob = .22 * abs(math.sin(stride * 1.26))
+            lean = .4 * math.sin(stride * 1.26)
+            out.append(("thing", x + lean * .3, bob - .1, z, 1, 0, 0, -1, .1))
+            out.append(("thing_eyes", x + lean * .3, bob - .1, z, 1, 2.5, 0, 0, .1))
+        self.things(add, out)
+        return out
+
+    def things(self, add, out):
+        """The people and objects of side one."""
+        f, t = self.flags, self.time
         if f.get("power"):
             for i, (x, y, z) in enumerate(self.world.bulbs):
                 if i % 2 == 0:
@@ -624,27 +709,14 @@ class Game:
             add("cap", *CAP_AT, .02, 1, .5)
         if not f.get("has_fuse"):
             add("fuse", SHOP[0] + 3.35, SHOP[1] + .4, 1.10, 1, .6)
-        if self.stranger:
-            x, z = self.stranger[:2]
-            out.append(("stranger", x, -.05, z, 1, 0, 0, -1 if self.channel == CH_44 else 0, .1))
-        if self.thing:
-            x, z, stride = self.thing
-            bob = .22 * abs(math.sin(stride * 1.26))
-            lean = .4 * math.sin(stride * 1.26)
-            out.append(("thing", x + lean * .3, bob - .1, z, 1, 0, 0, -1, .1))
-            out.append(("thing_eyes", x + lean * .3, bob - .1, z, 1, 2.5, 0, 0, .1))
-        if self.bus_at and self.bus_at[0] < 60:
-            for side in (-.95, .95):
-                out.append(("light", self.bus_at[0] + 6.0, .1, side, 1.8, 1.9, 0, 0, .9))
-        return out
 
     # --- keeping your place ---
 
-    KEEP = ("has_tape", "played", "has_tv", "has_foil", "has_fuse", "power", "fire", "lily_seen", "philip_seen", "lily", "philip", "met_girl", "met_stranger", "psa")
+    KEEP = ("has_tape", "has_flower", "has_gloves", "has_card", "mary", "dave", "carol", "mary_seen", "dave_seen", "carol_seen", "guest", "supply", "has_key", "ch7", "unlocked", "office", "tick_off", "played", "has_tv", "has_foil", "has_fuse", "power", "fire", "lily_seen", "philip_seen", "lily", "philip", "met_girl", "met_stranger", "psa")
 
     def save(self):
         if self.stage == "road":
-            data = {"flags": {k: self.flags[k] for k in self.KEEP if k in self.flags}, "at": self.safe, "takes": self.takes}
+            data = {"side": self.SIDE, "flags": {k: self.flags[k] for k in self.KEEP if k in self.flags}, "at": self.safe, "takes": self.takes}
             try:
                 keep_folder().mkdir(parents=True, exist_ok=True)
                 (keep_folder() / "tape.json").write_text(json.dumps(data))
@@ -678,5 +750,8 @@ class Game:
             self._lights()
         if self.flags.get("fire"):
             self.world.lamps["fire"][5] = True
+        self.loaded()
+
+    def loaded(self):
         if self.flags.get("philip") or len(self.names()) == 2:
             self.wake_thing()

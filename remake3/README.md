@@ -2,7 +2,7 @@
 
 You are riding the Midnight Bus. Somebody left a rental tape on the seat across from you.
 
-This is **side one**: about 15 minutes, from the bus and back to it.
+Sides one and two are playable, each from the bus and back to it.
 
 ## Playing
 

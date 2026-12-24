@@ -11,7 +11,7 @@ uniform vec3 ambient;
 uniform float fog_density;
 uniform vec3 moon_dir;
 uniform float flash;            // torch strength
-uniform int channel;            // 0 now, 1 festival night, 2 the hum
+uniform int channel;            // 0 now, 1 festival night, 2 the hum, 3 visiting hours
 uniform int lamp_count;
 uniform vec4 lamp_at[16];       // xyz, reach
 uniform vec3 lamp_colour[16];
@@ -159,6 +159,7 @@ void main() {
 
 BOX_F = COMMON + """
 uniform sampler2D screen_picture;
+uniform float power;            // is the factory switched on
 uniform float ride;             // how fast the world goes past the bus windows
 in vec3 world;
 in vec3 normal;
@@ -169,8 +170,7 @@ out vec4 result;
 void main() {
     int layer = int(what.y + 0.5), kind = int(what.x + 0.5);
     if (layer == 1 && channel == 1) discard;
-    if (layer == 2 && channel != 1) discard;
-    if (layer == 3 && channel != 2) discard;
+    if (layer > 1 && channel != layer - 1) discard;
     vec3 c = colour;
     if (kind == 1) {            // boards
         float n = floor(uv.x * 4.0);
@@ -183,8 +183,22 @@ void main() {
         float z = step(abs(q.x + 0.3 * sin(floor(uv.y * 7.0) * 2.0)), 0.13) + step(length(q - 0.2), 0.12);
         c = mix(c, vec3(0.95, 0.25, 0.75), clamp(z, 0.0, 1.0) * 0.55);
     }
+    else if (kind == 10) {      // wallpaper, older than anyone
+        vec2 q = vec2(uv.x * 2.6, uv.y * 1.9);
+        q.x += 0.5 * mod(floor(q.y), 2.0);
+        vec2 f = fract(q) - 0.5;
+        float r = length(f * vec2(1.35, 1.0)), a = atan(f.x, f.y);
+        float bloom = smoothstep(0.05, 0.0, abs(r - 0.26 - 0.10 * cos(a * 4.0)) - 0.03) + smoothstep(0.09, 0.05, r);
+        c = mix(c, c * 2.2 + vec3(0.05, 0.03, 0.0), bloom * 0.6) * (0.65 + 0.5 * fbm(uv * 0.9));
+        c *= 1.0 - 0.6 * smoothstep(0.5, 0.72, fbm(uv * 0.6 + 9.0)) * step(1.2, uv.y);        // damp
+    }
     vec3 shown;
-    if (kind == 2) shown = c;                                   // gives off its own light
+    if (kind == 8) {                                            // wood that hasn't finished
+        float grain = fbm(vec2(uv.x * 2.0 + 0.4 * sin(uv.y * 3.0), uv.y * 14.0));
+        float breath = 0.5 + 0.5 * sin(time * 1.35 + floor(world.y * 3.0) * 0.7 + world.x * 0.2);
+        shown = lit(c * (0.6 + 0.7 * grain), world, normal, 0.22) + vec3(0.95, 0.34, 0.16) * smoothstep(0.52, 0.66, grain) * breath * breath * 0.75;
+    } else if (kind == 9) shown = c * power + colour * 0.02;    // lights on the factory's supply
+    else if (kind == 2) shown = c;                                   // gives off its own light
     else if (kind == 4) {                                       // the night, going past the bus
         float x = uv.x * 0.42 + time * ride, horizon = 0.34;
         vec3 sky = mix(vec3(0.62, 0.22, 0.95), vec3(0.07, 0.02, 0.17), smoothstep(horizon, 1.0, uv.y));
@@ -222,7 +236,7 @@ void main() {
     vec2 d = eye.xz - at.xz;
     float far = max(length(d), 0.001);
     vec3 side = normalize(vec3(d.y, 0.0, -d.x) / far);
-    if (nature.z < -1.5) side = vec3(1.0, 0.0, 0.0);         // signs stay where they were hung
+    if (nature.z < -1.5) side = nature.z < -3.5 ? vec3(-1.0, 0.0, 0.0) : nature.z < -2.5 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);     // signs stay where they were hung
     float sway = max(nature.z, 0.0) * sin(time * (0.7 + nature.w) + nature.w * 40.0 + at.x * 0.3) * corner.y * corner.y;
     world = at + side * (corner.x * size.x + sway) + vec3(0.0, corner.y * size.y, 0.0);
     normal = normalize(vec3(d.x, 0.15 * far, d.y) + side * corner.x * far * 0.9);
@@ -243,8 +257,7 @@ out vec4 result;
 void main() {
     int layer = int(trait.y + 0.5);
     if (layer == 1 && channel == 1) discard;
-    if (layer == 2 && channel != 1) discard;
-    if (layer == 3 && channel != 2) discard;
+    if (layer > 1 && channel != layer - 1) discard;
     vec4 t = texture(sheet, uv);
     if (trait.x > 1.5) {                    // pure light, added on
         vec3 tint = trait.w > 0.5 ? vec3(0.85, 0.62, 1.25) : vec3(1.25, 0.82, 0.42);      // violet for the bus, warm for the rest

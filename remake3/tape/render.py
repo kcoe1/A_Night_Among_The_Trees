@@ -55,16 +55,10 @@ class Renderer:
         self.sheet.build_mipmaps(max_level=3)
         self.sheet.filter = moderngl.LINEAR_MIPMAP_LINEAR, moderngl.NEAREST
         self.patches = json.loads((ASSETS / "sprites.json").read_text())
-        plan = world.plan
-        self.plan = gl.texture(plan.shape[1::-1], 3, plan.tobytes(), alignment=1)
-        self.plan.filter = moderngl.LINEAR, moderngl.LINEAR
         self.screen_picture = gl.texture((320, 180), 3, alignment=1)
         self.screen_picture.filter = moderngl.LINEAR, moderngl.LINEAR
 
-        self.boxes = self._boxes(world.build.data())
-        self.bus = self._boxes(world.bus.data())
         self.corners = gl.buffer(np.array([-.5, 0, .5, 0, -.5, 1, .5, 1], "f4").tobytes())
-        self.trees, self.tree_count = self._sprites(world.sprites)
         self.moving = gl.buffer(reserve=13 * 4 * 512, dynamic=True)
         self.moving_vao = self._sprite_vao(self.moving)
 
@@ -77,6 +71,16 @@ class Renderer:
         self.memory.filter = moderngl.LINEAR, moderngl.LINEAR
         self.keeper = self._target(KEEP_SIZE, False)
         self.kept = 0
+        self.load(world)
+
+    def load(self, world):
+        """Hands a whole side of the tape to the graphics card."""
+        self.plan = self.gl.texture(world.plan.shape[1::-1], 3, world.plan.tobytes(), alignment=1)
+        self.plan.filter = moderngl.LINEAR, moderngl.LINEAR
+        self.boxes = self._boxes(world.build.data())
+        self.bus = self._boxes(world.bus.data())
+        self.door = self._boxes(world.leaf.data())
+        self.trees, self.tree_count = self._sprites(world.sprites)
 
     # --- setting up ---
 
@@ -124,7 +128,8 @@ class Renderer:
         matrix, look = looking(view.eye, view.yaw, view.pitch, view.tilt)
         proj = perspective(view.fov, target.width / target.height, .06, 400)
         vp = proj @ matrix
-        lamps = view.lamps[:16]
+        ex, _, ez = view.eye
+        lamps = sorted(view.lamps, key=lambda l: math.hypot(l[0] - ex, l[2] - ez) - l[3])[:16]
         at = np.zeros((16, 4), "f4")
         colour = np.zeros((16, 3), "f4")
         for i, (x, y, z, reach, c) in enumerate(lamps):
@@ -154,8 +159,12 @@ class Renderer:
         self.ground["plan"].value = 1
         self.box["screen_picture"].value = 2
         self.box["ride"].value = view.ride
+        self.box["power"].value = view.power
         self.box["move"].value, self.box["turn"].value = (0, 0, 0), 0
         self.boxes.render()
+        for x, z, turn in view.doors:
+            self.box["move"].value, self.box["turn"].value = (x, 0, z), turn
+            self.door.render()
         if view.bus:
             self.box["move"].value, self.box["turn"].value = view.bus[:3], view.bus[3]
             self.bus.render()

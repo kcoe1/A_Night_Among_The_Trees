@@ -11,7 +11,7 @@ from people import *                                    # noqa: E402
 from PIL import Image                                   # noqa: E402
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
-SHEET = 4096
+SHEET, SHEET_TALL = 4096, 6144
 SPRITES = {}        # name: (w px, h px, width in metres, height in metres, painter)
 
 
@@ -260,6 +260,189 @@ def poster(l):
         l.line([(30, 282 + k * 17), (226 - 40 * k, 282 + k * 17)], "#5a4c44", 5)
 
 
+# --- side two ------------------------------------------------------------------
+
+def hostess(l, **how):
+    """Ms. Ravenlock, all the way down to the floor."""
+    robe = curve([(196, 330), (150, 420), (128, 640), (96, 1016), (416, 1016), (384, 640), (362, 420), (316, 330)], True)
+    l.c.drawPath(robe, paint(shader=linear(((100, 0), (410, 0)), ["#2a1a22", "#120a10", "#050305"])))
+    for x0, x1 in ((190, 150), (236, 222), (276, 290), (322, 360)):
+        l.line(curve([(x0, 420), ((x0 + x1) / 2, 700), (x1, 1010)]), "#3d2830", 4, 130)
+    ravenlock(l, Layer(), 256, 470, .93, **how)
+    l.line(curve([(330, 400), (366, 520), (330, 610), (276, 640)]), "#1c1016", 30)
+    l.line(curve([(182, 400), (146, 520), (184, 610), (240, 640)]), "#1c1016", 30)
+    l.oval(258, 642, 26, 18, "#c48f72")
+
+
+sprite("ravenlock", 512, 1024, .86, 1.72)(lambda l: hostess(l))
+sprite("ravenlock_eyes", 512, 1024, .86, 1.72)(lambda l: hostess(l, eyes=True, glasses=False, smile=False))
+sprite("mary", 256, 512, 1.05, 2.1)(lambda l: with_glasses(l))
+sprite("dave", 256, 512, 1.05, 2.1)(lambda l: shadow_person(l, 440, seed=7, light="#ffdfc0"))
+sprite("carol", 256, 512, 1.05, 2.1)(lambda l: long_hair(l))
+
+
+def with_glasses(l):
+    shadow_person(l, 420, seed=5, light="#ffe2b8")
+    for x in (115, 141):
+        l.oval(x, 134, 12, 11, "#2a1418", width=4)
+    l.line([(126, 133), (130, 133)], "#2a1418", 4)
+
+
+def long_hair(l):
+    l.fill(curve([(84, 130), (92, 74), (128, 56), (164, 74), (172, 130), (178, 230), (78, 230)], True), "#1a0c12")
+    shadow_person(l, 430, seed=6, light="#ffd8b0")
+
+
+@sprite("nightshade", 256, 256, .62, .62)
+def nightshade(l):
+    l.line(curve([(128, 254), (122, 190), (130, 110)]), "#2c4a3c", 8)
+    for x, y, a in ((124, 200, -.5), (128, 176, 3.5)):
+        l.fill(curve([(x, y), (x + math.cos(a) * 40, y + math.sin(a) * 40 - 16), (x + math.cos(a) * 84, y + math.sin(a) * 60), (x + math.cos(a) * 40, y + math.sin(a) * 40 + 14)], True), "#33594a")
+    for k in range(5):
+        a = -math.pi / 2 + k * math.tau / 5
+        c, s = math.cos(a), math.sin(a)
+        l.fill(curve([(128, 92), (128 + c * 40 - s * 24, 92 + s * 40 + c * 24), (128 + c * 82, 92 + s * 82), (128 + c * 40 + s * 24, 92 + s * 40 - c * 24)], True), "#b07aff")
+        l.line([(128, 92), (128 + c * 70, 92 + s * 70)], "#e8d4ff", 2.4)
+    l.oval(128, 92, 13, 13, "#ffe27a")
+
+
+@sprite("glasses", 192, 96, .30, .15)
+def glasses(l):
+    for x in (52, 140):
+        l.oval(x, 50, 36, 32, "#d8d4c4", 150)
+        l.oval(x, 50, 36, 32, "#1a1210", width=7)
+    l.line([(88, 46), (104, 46)], "#1a1210", 7)
+
+
+@sprite("whistle", 128, 96, .26, .195)
+def whistle(l):
+    l.oval(46, 52, 32, 32, "#e0503a")
+    l.rect(46, 22, 72, 26, "#e0503a", 255, 5)
+    l.oval(46, 52, 14, 14, "#4a120c")
+    l.rect(66, 18, 18, 10, "#4a120c")
+    l.line(curve([(16, 40), (4, 14), (30, 4)]), "#e8dcc0", 5)
+
+
+@sprite("card", 128, 224, .20, .35)
+def card(l):
+    l.rect(6, 6, 116, 212, "#e8dcae", 255, 6)
+    l.rect(6, 6, 116, 30, "#b04a34", 255, 6)
+    for k in range(9):
+        l.line([(16, 56 + k * 17), (112, 56 + k * 17)], "#a89468", 2)
+        l.line([(20, 50 + k * 17), (52, 50 + k * 17)], "#4a3a5c", 4)
+
+
+@sprite("gloves", 160, 128, .42, .336)
+def gloves(l):
+    for x, s in ((44, 1), (112, -1)):
+        l.fill(curve([(x - 24, 122), (x - 26, 70), (x - 20, 26), (x - 8, 14), (x + 4, 24), (x + 18, 18), (x + 24, 60), (x + 24, 122)], True), "#e8c23a")
+        l.line([(x - 24, 100), (x + 24, 100)], "#a8821a", 6)
+
+
+@sprite("key", 160, 64, .22, .088)
+def small_key(l):
+    l.oval(30, 32, 19, 19, "#d8b860", width=9)
+    l.line([(50, 32), (146, 32)], "#d8b860", 9)
+    l.line([(124, 32), (124, 52)], "#d8b860", 8)
+    l.line([(142, 32), (142, 48)], "#d8b860", 8)
+
+
+@sprite("rules", 256, 340, .66, .88)
+def rules(l):
+    l.rect(4, 4, 248, 332, "#e2d2ac")
+    l.rect(14, 14, 228, 312, "#3a1a22", width=4)
+    l.text("RULES FOR VISITING", 128, 52, 30, "#3a1a22", font=face("BebasNeue-Regular.ttf"))
+    l.text("MS. RAVENLOCK", 128, 82, 36, "#3a1a22", font=face("BebasNeue-Regular.ttf"))
+    r = random.Random(3)
+    for k in range(10):
+        l.line([(30, 108 + k * 21), (30 + r.uniform(110, 196), 108 + k * 21)], "#3a1a22", 5, 210)
+
+
+for index in range(3):
+    def painting(l, k=index):
+        l.rect(0, 0, 256, 320, "#8a6a2c")
+        l.rect(8, 8, 240, 304, "#4a3614", width=8)
+        l.rect(24, 24, 208, 272, ("#2a1a1c", "#1c2220", "#241c2a")[k])
+        inner = Layer((208, 272))
+        ravenlock(inner, Layer(), 104, 290, .56, smile=k != 1, eyes=k == 2, glasses=k != 2)
+        l.stamp(inner, 24, 24)
+        for _ in range(26):
+            r = random.Random(k * 40 + _)
+            l.oval(r.uniform(24, 232), r.uniform(24, 296), r.uniform(2, 7), r.uniform(2, 5), "#0a0608", 120)
+    sprite(f"painting{index}", 256, 320, .9, 1.12)(painting)
+
+
+@sprite("manager", 256, 512, .62, 1.24)
+def manager(l):
+    """Employee of the month, every month."""
+    l.c.drawRect(skia.Rect.MakeXYWH(66, 10, 124, 496), paint(shader=linear(((66, 0), (190, 0)), ["#8a6442", "#c89a68", "#6a4a30"])))
+    r = random.Random(4)
+    for k in range(9):
+        x = 74 + k * 13
+        l.line(curve([(x, 14), (x + r.uniform(-7, 7), 170), (x + r.uniform(-7, 7), 330), (x, 502)]), "#5a3c26", 3, 190)
+    l.oval(128, 120, 27, 40, "#4a2e1c")
+    l.oval(128, 120, 16, 27, "#2a160c")
+    l.fill([(110, 210), (146, 210), (138, 232), (150, 380), (128, 410), (106, 380), (118, 232)], "#a02030")
+    l.fill([(66, 200), (128, 214), (190, 200), (190, 224), (128, 238), (66, 224)], "#e8e4d8")
+
+
+@sprite("hung", 192, 512, .62, 1.65)
+def hung(l):
+    """Something from the woods, on a hook."""
+    l.line([(96, 0), (96, 120)], "#6a6a6c", 6)
+    l.line(curve([(96, 118), (74, 146), (96, 168), (118, 150)]), "#8a8a8c", 8)
+    l.fill(curve([(84, 156), (56, 230), (60, 330), (84, 400), (108, 400), (134, 330), (136, 230), (110, 156)], True), "#2c1c16")
+    for x, y in ((66, 408), (124, 408)):
+        l.line([(x + (12 if x < 96 else -12), 392), (x, y + 60)], "#2c1c16", 12)
+    r = random.Random(6)
+    for _ in range(90):
+        x, y = r.uniform(62, 130), r.uniform(180, 390)
+        l.line([(x, y), (x + r.uniform(-5, 5), y + 15)], "#5a4030", 2.4, 170)
+
+
+@sprite("audience", 1024, 256, 7, 1.75)
+def audience(l):
+    """The live studio audience."""
+    r = random.Random(8)
+    for row in range(2):
+        for k in range(11):
+            x, y = 50 + k * 92 + row * 40, 120 + row * 46
+            l.oval(x, y, 27, 33, "#140806")
+            l.fill(curve([(x - 52, 262), (x - 42, y + 52), (x, y + 30), (x + 42, y + 52), (x + 52, 262)], True), "#140806")
+            l.line(curve([(x - 20, y - 22), (x, y - 32), (x + 20, y - 22)]), "#ff9a4a", 3, 150)
+            if r.random() < .5:
+                l.line(curve([(x - 11, y + 8), (x, y + 17), (x + 11, y + 8)]), "#ffb878", 4, 200)
+
+
+@sprite("tally", 512, 256, 1.6, .8)
+def tally(l):
+    r = random.Random(2)
+    for group in range(2):
+        for k in range(4 if group == 0 else 2):
+            x = 60 + group * 210 + k * 36
+            l.line([(x, 50 + r.uniform(-6, 6)), (x + r.uniform(-6, 6), 180)], "#e0d0b0", 9)
+        if group == 0:
+            l.line([(40, 160), (190, 74)], "#e0d0b0", 9)
+
+
+@sprite("sign_house", 256, 256, 1.7, 1.7)
+def sign_house(l):
+    l.rect(118, 90, 20, 166, "#241a1e")
+    l.fill([(20, 24), (236, 24), (236, 108), (20, 108)], "#3a2a30")
+    l.rect(24, 28, 208, 76, "#a08060", width=4)
+    l.text("VISITORS", 128, 84, 50, "#e0c8a0", font=face("BebasNeue-Regular.ttf"))
+
+
+@sprite("sign_mill", 640, 160, 6, 1.5)
+def sign_mill(l):
+    l.rect(4, 4, 632, 152, "#14161a", 255, 6)
+    l.rect(12, 12, 616, 136, "#b8a27a", width=4)
+    for x in (320,):
+        l.fill([(x, 26), (x + 34, 74), (x + 16, 74), (x + 44, 112), (x + 8, 112), (x + 8, 134), (x - 8, 134), (x - 8, 112), (x - 44, 112), (x - 16, 74), (x - 34, 74)], "#b8a27a")
+    l.text("0 DAYS SINCE", 160, 98, 58, "#b8a27a", font=face("BebasNeue-Regular.ttf"))
+    l.text("ANYONE LEFT", 484, 98, 58, "#b8a27a", font=face("BebasNeue-Regular.ttf"))
+
+
 def title_card():
     """The burned-in title, kept as its own picture."""
     l = Layer((1280, 720))
@@ -307,7 +490,7 @@ def handheld():
 
 
 if __name__ == "__main__":
-    sheet = Image.new("RGBA", (SHEET, SHEET))
+    sheet = Image.new("RGBA", (SHEET, SHEET_TALL))
     x = y = row = 0
     places = {}
     for name, (w, h, wide, tall, painter) in sorted(SPRITES.items(), key=lambda item: -item[1][1]):
@@ -316,9 +499,10 @@ if __name__ == "__main__":
         if x + w > SHEET:
             x, y, row = 0, y + row + 4, 0
         sheet.paste(Image.fromarray(layer.array()), (x, y))
-        places[name] = {"uv": [x / SHEET, y / SHEET, w / SHEET, h / SHEET], "size": [wide, tall]}
+        places[name] = {"uv": [x / SHEET, y / SHEET_TALL, w / SHEET, h / SHEET_TALL], "size": [wide, tall]}
         x, row = x + w + 4, max(row, h)
-    print("used", y + row, "of", SHEET)
+    assert y + row <= SHEET_TALL, "the sheet is full"
+    print("used", y + row, "of", SHEET_TALL)
     sheet.save(ASSETS / "sprites.webp", quality=88, method=4)
     (ASSETS / "sprites.json").write_text(json.dumps(places, indent=1))
     title_card()
