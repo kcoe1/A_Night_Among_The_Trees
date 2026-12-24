@@ -17,7 +17,7 @@ import pygame                                       # noqa: E402
 from trees import engine, look                       # noqa: E402
 from trees.engine import Ask, Choose, Game           # noqa: E402
 from trees.pages import PaperPage                   # noqa: E402
-from trees.story import load_story                  # noqa: E402
+from trees.story import Step, load_story                  # noqa: E402
 
 STORY = load_story(ROOT)
 TYPED = ["1849562", "306", "094", "007", "", "finale", "i want to come back", "hello"]
@@ -117,10 +117,11 @@ class PlayTest(unittest.TestCase):
         game.state.endings = [13, 1, 1]
         self.assertEqual(game.number("unwritten"), 2)
         list(game._do_write(None))
-        self.assertEqual(game.state.written, [13, 1])
+        titles = [say.text for say in game._do_list(Step("list", "entries")) if say.heading]
+        self.assertEqual(titles, ["A Watery Grave", "A Night Among the Trees"])
         self.assertEqual(game.number("unwritten"), 0)
 
-    def test_journal_keeps_the_order_things_happened(self):
+    def test_journal_is_in_ending_order(self):
         game = Game(STORY)
 
         def ride(*reached):
@@ -143,11 +144,11 @@ class PlayTest(unittest.TestCase):
 
         names = {n: e.title for n, e in STORY.endings.items()}
         self.assertEqual(ride(13), [names[13]])
-        self.assertEqual(ride(7, 2), [names[n] for n in (13, 7, 2)])
+        self.assertEqual(ride(7, 2), [names[n] for n in (2, 7, 13)])
         saved = json.loads(json.dumps(game.export()))
         game = Game(STORY)
         game.restore(saved)
-        self.assertEqual(ride(13, 1), [names[n] for n in (13, 7, 2, 1)])
+        self.assertEqual(ride(13, 1), [names[n] for n in (1, 2, 7, 13)])
 
     def test_random_nights_never_stop(self):
         found = set()

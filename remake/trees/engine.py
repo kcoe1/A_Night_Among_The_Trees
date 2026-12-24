@@ -440,7 +440,7 @@ class Game:
             for item in self.state.items:
                 yield Say(item)
         elif step.value == "entries":
-            for number in self.state.written:
+            for number in sorted(self.state.written):
                 ending = self.story.endings[number]
                 yield Say(ending.title, heading=True)
                 yield Say(ending.entry)
