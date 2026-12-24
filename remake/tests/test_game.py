@@ -1,0 +1,128 @@
+"""Checks the story for loose ends, then plays it at random. Run: python -m unittest"""
+
+import json
+import random
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from trees import engine, look                       # noqa: E402
+from trees.engine import Ask, Choose, Game           # noqa: E402
+from trees.story import load_story                  # noqa: E402
+
+STORY = load_story(ROOT)
+TYPED = ["1849562", "306", "094", "007", "", "finale", "i want to come back", "hello"]
+
+
+def every_step(steps):
+    for step in steps:
+        yield step
+        for block in [b for _, b in step.cases] + [step.otherwise, step.timeout]:
+            yield from every_step(block or [])
+
+
+STEPS = [(scene, step) for scene in STORY.scenes.values() for step in every_step(scene.steps)]
+
+
+def play(game, choices, luck, answer=None, script=None):
+    """Plays on at random and returns the script, so it can be continued."""
+    script = script or game.play()
+    while choices:
+        event = script.send(answer)
+        answer = None
+        if isinstance(event, Choose):
+            choices -= 1
+            answer = luck.randrange(len(event.options))
+            if event.seconds and luck.random() < .2:
+                answer = None
+            elif event.allows_unlisted and luck.random() < .1:
+                answer = engine.UNLISTED
+        elif isinstance(event, Ask):
+            choices -= 1
+            answer = luck.choice(TYPED)
+    return script
+
+
+class StoryTest(unittest.TestCase):
+    def test_every_scene_named_exists(self):
+        for scene, step in STEPS:
+            if step.kind in ("goto", "call"):
+                self.assertIn(step.value, STORY.scenes, f"in scene {scene.name}")
+
+    def test_every_picture_and_track_exists(self):
+        for scene, step in STEPS:
+            if step.kind in ("art", "backdrop"):
+                self.assertIn(step.value, STORY.art, f"in scene {scene.name}")
+            if step.kind == "music":
+                track = ROOT / "assets" / "audio" / f"{step.value.split()[0]}.ogg"
+                self.assertGreater(track.stat().st_size, 5000, track.name)
+
+    def test_every_place_has_colours(self):
+        for scene in STORY.scenes.values():
+            self.assertIn(scene.place, look.PLACES)
+
+    def test_twenty_endings(self):
+        self.assertEqual(list(STORY.endings), list(range(1, 21)))
+
+
+class PlayTest(unittest.TestCase):
+    def test_random_nights_never_stop(self):
+        found = set()
+        for seed in range(400):
+            game = Game(STORY)
+            play(game, 150, random.Random(seed))
+            found |= set(game.state.endings)
+        self.assertGreater(len(found), 10)
+
+    def test_progress_survives_closing_the_game(self):
+        resumed = 0
+        for seed in range(150):
+            luck = random.Random(seed)
+            game = Game(STORY)
+            play(game, luck.randrange(5, 60), luck)
+            saved = json.loads(json.dumps(game.export()))
+            again = Game(STORY)
+            again.restore(saved)
+            self.assertEqual(again.state.endings, game.state.endings)
+            if again.saved_night:
+                night = again.saved_night
+                for _ in again._return_to(night):
+                    pass
+                self.assertEqual(again.state.items, night["items"])
+                again.scene = STORY.scenes[night["scene"]]
+                play(again, 40, luck)
+                resumed += 1
+        self.assertGreater(resumed, 50)
+
+    def test_going_back_after_dying(self):
+        tried = 0
+        for seed in range(200):
+            luck, game = random.Random(seed), Game(STORY)
+            script, answer, before, moment = game.play(), None, None, None
+            for _ in range(6000):
+                event = script.send(answer)
+                answer = None
+                if isinstance(event, Ask):
+                    answer = luck.choice(TYPED)
+                elif isinstance(event, Choose):
+                    if "Go back to just before it happened." in event.options:
+                        deaths, items = list(game.state.endings), game.checkpoint["items"]
+                        event = script.send(event.options.index("Go back to just before it happened."))
+                        while not isinstance(event, Choose):
+                            event = next(script)
+                        self.assertEqual(event.options, before)
+                        self.assertEqual(game.state.items, items)
+                        self.assertEqual(game.state.endings, deaths)
+                        tried += 1
+                        break
+                    if game.checkpoint is not moment:   # choosing an item isn't a return point
+                        moment, before = game.checkpoint, event.options
+                    answer = luck.randrange(len(event.options))
+        self.assertGreater(tried, 50)
+
+
+if __name__ == "__main__":
+    unittest.main()

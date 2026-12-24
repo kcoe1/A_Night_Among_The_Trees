@@ -1,0 +1,21 @@
+# number | title | hint (" / " starts a new line)
+1 | A Watery Grave | A poor choice is made near a stream.
+2 | An Ungrateful Guest | A rude gesture towards the host leads to your demise.
+3 | Too Much of a Good Thing | Don't scoop up more than you can swallow.
+4 | The Hunter | A stranger may offer you a new life, if you seek it.
+5 | Harvested | You cannot survive in the cabin for too long.
+6 | Slip and Fall | Leave rock climbing to the professionals.
+7 | One Day My Bus Will Come | I will wait, I will wait, for you.
+8 | A Sudden Shock | Safety should be a top priority when handling electronics.
+9 | The Void | Members only.
+10 | Eaten by Wolves | The woods are dangerous! / Make sure to not try to go back and then right after getting lost in the woods...
+11 | Hunted | The woods are dangerous! / If you've met anyone suspicious... / Make sure to not go straight and then left after getting lost in the woods...
+12 | Bear Attack | The woods are dangerous! / If you find a cave, don't go inside...
+13 | A Night Among the Trees | The woods are dangerous! / Don't wander around aimlessly for too long...
+14 | Safe and Sound | Surviving tonight is no easy feat. You'll have to face a serious threat.
+15 | Photographic Evidence | Surviving tonight is no easy feat. You'll have to face a serious threat. / And it'd be sweet if you got a photo of that serious threat.
+16 | Safe and Sound... and rich! | Surviving tonight is no easy feat. You'll have to face a serious threat. / Hopefully you find something that will make getting past tonight worth it.
+17 | Safe and Sound... and rich! And you have photographic evidence! | Surviving tonight is no easy feat. You'll have to face a serious threat. / Hopefully you find something that will make getting past tonight worth it. / And it'd be sweet if you got a photo of that serious threat.
+18 | Rule Breaker | When visiting strangers, it's best to follow their rules.
+19 | Decapitation | Don't head into a fight unprepared!
+20 | | 
