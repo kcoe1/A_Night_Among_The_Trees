@@ -33,7 +33,12 @@ Lines starting with `#` are notes for you.
 | `wait 3` | Pauses for 3 seconds. The player can skip it. |
 | `music NAME loop` | Plays `assets/audio/NAME.ogg`. Use `once` to play it one time. Add `volume 0.6` for quieter. |
 | `silence`, `fadeout 3` | Stops the music, or fades it over 3 seconds. |
+| `mood danger` | Changes the window's colours until the player moves to another place. The moods are in `trees/look.py`. |
+| `page margaret` | Opens a sheet of paper. The text after it is written on the paper, until the next `read`. Add `torn` for a ripped-out page. |
 | `read Press enter when ready.` | Waits until the player has finished reading. |
+
+Kinds of `page`: `maggie_child`, `maggie_older`, `margaret_1985`, `margaret` and `margaret_lost` (one person,
+growing up), `alexandra` (the lab), `report` (typed) and `newspaper` (the first line is the headline).
 
 ## Remembering things
 

@@ -270,9 +270,7 @@ class SidePanel:
             number = digits.render(str(ending.number), True, (24, 20, 12) if known else look.QUIET)
             screen.blit(number, number.get_rect(center=place.center))
             if place.collidepoint(mouse):
-                note = (ending.title or "You survived the night.") if known else "Not found yet."
-        if note is None and len(found) < len(self.endings):
-            note = "Every night can end differently." if found else ""
+                note = ending.title if known else ""
         for n, text in enumerate(look.wrap(note or "", small, box.w)[:4]):
             screen.blit(small.render(text, True, look.TEXT), (box.x, note_y + n * round(21 * scale)))
 

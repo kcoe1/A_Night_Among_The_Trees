@@ -115,6 +115,7 @@ scene ready
     wait 3
     > The rain is pouring.
     wait 3
+    mood danger
     music chase once volume 1
     > A towering figure comes into view behind the trees.
     wait 3
@@ -317,6 +318,7 @@ scene chase_with_margaret_4
             goto caught_by_tree
 
 scene fire_plasma_gun
+    mood plasma
     > You check the plasma gun.
     wait 3
     > Lit up by LED's it reads, 'FULLY CHARGED'.
@@ -366,6 +368,7 @@ scene final_choice
     goto keep_going
 
 scene keep_going
+    mood plasma
     > Do you keep going?
     choose ...
         * Yes.
@@ -405,6 +408,7 @@ scene for_now
     wait 3
     music coastal_drive loop
     wait 6
+    mood dawn
     > You see the sun coming up.
     wait 3
     > You take in the sunlight, feeling the cold air of the night drift away.

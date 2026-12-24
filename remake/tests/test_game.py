@@ -56,6 +56,10 @@ class StoryTest(unittest.TestCase):
         for scene, step in STEPS:
             if step.kind in ("art", "backdrop"):
                 self.assertIn(step.value, STORY.art, f"in scene {scene.name}")
+            if step.kind == "mood":
+                self.assertIn(step.value, look.LIGHTS, f"in scene {scene.name}")
+            if step.kind == "page":
+                self.assertIn(step.value.split()[0], look.PAGES, f"in scene {scene.name}")
             if step.kind == "music":
                 track = ROOT / "assets" / "audio" / f"{step.value.split()[0]}.ogg"
                 self.assertGreater(track.stat().st_size, 5000, track.name)

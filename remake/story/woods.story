@@ -1,6 +1,7 @@
 # Finding your way through the woods
 
 scene arrive_in_woods
+    mood woods
     > You find yourself in the middle of the woods.
     wait 2
     art woods
@@ -397,6 +398,7 @@ scene wolves
     wait 2
     > It seems like you're being watched.
     wait 3
+    mood danger
     art wolves
     wait 3
     > Wolves launch at you!
@@ -407,6 +409,7 @@ scene figure_in_woods
     music forest loop
     > You find yourself in the middle of the woods.
     wait 2
+    mood danger
     art woods_figure
     wait 2
     > You see a shadowy figure crouched down amongst the trees.
@@ -431,6 +434,7 @@ scene cave
         * Head in.
             > You head inside the cave.
             wait 3
+            mood cave
             music cave loop
             goto inside_cave
         * Go back.
@@ -473,6 +477,7 @@ scene inside_cave
             > It looks like...
             wait 2
             > A BEAR!
+            mood danger
             music bear loop
             wait 3
             > You run as fast as you can away from it.
@@ -548,6 +553,7 @@ scene campfire
                         wait 5
                         > This is what it reads:
                         wait 3
+                        page margaret torn
                         > 12/08/2003
                         > I've waited for the bus every day since Wednesday.
                         > And it still hasn't shown. At least the Midnight Bus comes.
@@ -585,6 +591,7 @@ scene journal_page
     wait 3
     > This is what it reads:
     wait 3
+    page margaret torn
     > 08/10/2003
     > I cannot believe I am still here.
     > I say four months and then I get hooked on researching the paranormal...

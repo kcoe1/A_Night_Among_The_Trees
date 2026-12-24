@@ -314,52 +314,12 @@ Maggie's notebook entries 1, 2 and 6 were left exactly as written, misspellings 
 - The side panel shows which of the 20 endings have been found.
 - Pauses are short on text that has been read before (Q turns this off). The chases, the finale and the credits keep their full timing.
 
-## New writing
+## How it looks
 
-None of this was in the original. Change or delete any of it.
+- Journal entries and loose pages open as paper, in handwriting. Maggie Glover's changes as they grow up.
+- Project files are typed reports, and the newspaper is a clipping.
+- Reading the note at the back of the notebook in the gift shop now waits for you instead of closing after 6 seconds.
+- The window's colours follow the story (danger, blood, creek, cave, power on, plasma, sunrise and so on).
 
-### On the bus: more things to reflect on (`midnight_bus.story`, scene `reflect`)
-
-- (marked girlGone) You look over at the seat where the girl was sitting. You hope she's going to be okay.
-- (marked cabin) You can still taste that slop. Whoever they were, they set a place for you at the table.
-- (marked cabin) When was the last time anyone sat across from them?
-- (marked factory and marked electricity) You left the power on at the factory. Somebody is going to notice. You almost hope they do.
-- (marked keypad) You've worked there for years. You have never once seen who sits in the manager's office.
-- (has Ms. Ravenlock's gift) You turn Ms. Ravenlock's key over in your hand. She said she found it in the woods.
-- (has Ms. Ravenlock's gift) You wonder who dropped it. And whether they were running.
-- (has camera and not has film) You wind the empty camera, just to hear it click. Someone at the factory must have some film.
-- (has huge diamond) The diamond is heavy in your pocket. It would buy a very different life than the one waiting for you.
-- (marked friend) You smile, thinking of that dog. You hope it has somewhere warm to sleep.
-- (has grappling hook) From the top of the rockslide you could see everything. Everything but a way out.
-- (marked compassHint) The page from the tree said these exact words brought someone home. You practice them under your breath.
-- (deaths > 0) And there is something else. You keep remembering things that haven't happened.
-- (reached 1) Cold water closing over your face.
-- (reached 8) A switch in your hand, and then a white light.
-- (reached 13) Wood creaking, much too close.
-- (deaths > 0) Only dreams. You must have nodded off on that bench.
-
-### On the bus: pages in your own handwriting (`midnight_bus.story`, scene `own_pages`)
-
-A new choice at your seat once an ending has been found. Each ending adds a line.
-
-- You turn past the other entries, to pages you don't remember filling.
-- It's your handwriting.
-- The ink only shows under the purple light. This is what it reads:
-- (reached 1) The rocks in the creek are slick. The water is shallow. Why didn't I just run through it?
-- (reached 2) It only wanted me to be polite.
-- (reached 3) One bite. ONE. Never a second spoonful.
-- (reached 4) I took the hatchet once. I think I was happy. That's the part that scares me.
-- (reached 5) The window in the cabin sticks, but it opens if you force it. Don't sit there and wait.
-- (reached 6) You can't climb the rockslide with your bare hands. You'd need a rope. And something to put on the end of it.
-- (reached 7) I waited for the bus until I couldn't stand. It never came. It was never going to come.
-- (reached 8) The floor in the power room is wet. Wear the rubber gloves.
-- (reached 9) The driver wants to see a pass. This notebook IS the pass.
-- (reached 10) Yellow eyes in the woods. If you see them there's no use running.
-- (reached 11) He remembers when you run from him. He doesn't forgive it.
-- (reached 12) The cave goes two ways. Only one of them breathes.
-- (reached 13) The trees go quiet first. Then the creaking starts. It hates the light. IT HATES THE LIGHT.
-- (reached 14 or reached 15 or reached 16 or reached 17) I made it home. I know I made it home. So why am I back on this bus?
-- (reached 18) Read the rules on her door. All ten of them. She means every one.
-- (reached 19) We went to fight it with nothing but an axe. Never again. There has to be something in that lab.
-- (reached 20) Margaret, if you're reading this: thank you.
-- (endings < 5) The rest of the pages are blank. For now.
+No new story text has been added. Wording that isn't from the original, and drafts waiting for a yes
+or no, are in [TEXT_TO_REVIEW.md](TEXT_TO_REVIEW.md).

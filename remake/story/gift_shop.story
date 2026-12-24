@@ -21,6 +21,7 @@ scene walk_to_gift_shop
     goto gift_shop_outside
 
 scene gift_shop_outside
+    mood gift_shop
     backdrop gift_shop
     music forest loop
     > What would you like to do?
@@ -40,6 +41,7 @@ scene gift_shop_outside
             wait 3
             > This is what it reads:
             wait 3
+            page margaret torn
             > I managed to set up my campfire.
             > I seem to find it every time I just keep walking straight after I enter the woods.
             > I needed it to be a path I can actually remember.
@@ -100,6 +102,7 @@ scene enter_gift_shop
     goto gift_shop_inside
 
 scene gift_shop_inside
+    mood gift_shop
     backdrop gift_shop
     > What would you like to do?
     choose I would like to...
@@ -122,9 +125,10 @@ scene gift_shop_inside
                         wait 5
                         > This is what it reads:
                         wait 3
+                        page margaret
                         > Route to cave:
                         > After entering woods, go right, left, left.
-                        wait 6
+                        read Press enter when you're done reading.
                         > You consider your next move.
                         wait 3
                         goto gift_shop_inside
@@ -240,6 +244,7 @@ scene shelf
         goto gift_shop_inside
 
 scene backroom
+    mood emergency
     if not marked backroom
         mark backroom
     music backroom loop
@@ -416,6 +421,7 @@ scene cabinet_three
             mark filing cabinet
             > You read the newspaper article. This is what it reads:
             wait 3
+            page newspaper
             > SEVEN MISSING FROM LOCAL PAUL BUNYAN FESTIVAL
             >
             > This is the third year our town's local lumber industry has put on a festival celebrating the legend Paul Bunyan.
@@ -455,6 +461,7 @@ scene figure_unmasked
     music backroom loop
     > You are back outside The Lonely Beaver.
     wait 2
+    mood danger
     art gift_shop_figure
     wait 2
     if marked figure
@@ -496,6 +503,7 @@ scene figure_unmasked
             goto maggie_story
 
 scene maggie_story
+    mood gift_shop
     > "Sorry, hi. I'm Margaret."
     wait 3
     > "I came to investigate these woods about, um, well I don't know how long ago."

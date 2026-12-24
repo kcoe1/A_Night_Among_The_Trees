@@ -44,7 +44,8 @@ class Story:
 
 SIMPLE = {"goto", "call", "give", "take", "mark", "unmark", "art", "backdrop",
           "wait", "fadeout", "volume", "music", "count", "video", "read",
-          "die", "ending", "list", "silence", "replay", "start", "rewind", "resume", "remember", "forget"}
+          "die", "ending", "list", "silence", "replay", "start", "rewind", "resume",
+          "remember", "forget", "page", "mood"}
 MENUS = {"ask", "offer", "pick"}
 
 

@@ -457,6 +457,7 @@ scene figure_part_two
     die 5
 
 scene refuse_hatchet
+    mood blood
     > You stand still and, in effect, refuse the hatchet.
     wait 3
     > The figure screams at you, furious that you refused the offer.
@@ -467,6 +468,7 @@ scene refuse_hatchet
     die 2
 
 scene figure_strikes
+    mood blood
     > The figure slams down its feet, kicking their chair back, and stares down at you.
     wait 3
     > They take their staff and swing at you in one swift motion, striking you across the head.
@@ -476,6 +478,7 @@ scene figure_strikes
     die 2
 
 scene cabin_door_locked
+    mood danger
     > You jump up and run for the door.
     > You reach the door and try to turn the knob.
     wait 4
@@ -489,6 +492,7 @@ scene cabin_door_locked
     die 2
 
 scene take_hatchet
+    mood hunter
     > You take the hatchet. Despite the slop, you feel your grip strengthen around it.
     > The figure motions you to follow them, and you follow.
     wait 5
@@ -500,6 +504,7 @@ scene take_hatchet
     goto hunter_ending
 
 scene hatchet_to_the_head
+    mood blood
     > You continue to approach, when suddenly the figure turns towards you.
     wait 3
     > They are wielding a hatchet, and swing it at your head.

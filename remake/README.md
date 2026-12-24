@@ -36,8 +36,9 @@ On Windows, double-click `build.bat`. The game appears in `dist/`.
 | --- | --- |
 | `trees/story.py` | Reads the `.story` files |
 | `trees/engine.py` | Follows the story; knows nothing about windows or sound |
-| `trees/app.py`, `trees/panels.py` | The window |
+| `trees/app.py`, `trees/panels.py`, `trees/pages.py` | The window, and the papers you read |
+| `trees/look.py` | Colours, fonts and handwriting |
 | `trees/audio.py`, `trees/progress.py` | Sound, and saved progress |
 | `tests/test_game.py` | Checks for loose ends and plays at random: `python -m unittest discover tests` |
 
-Fonts: Spectral (SIL Open Font License) and DejaVu Sans Mono; licences are in `assets/fonts/`.
+Fonts: Spectral, Patrick Hand, Caveat, Shadows Into Light, Courier Prime (SIL Open Font License) and DejaVu Sans Mono; licences are in `assets/fonts/`.

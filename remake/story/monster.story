@@ -284,6 +284,7 @@ scene victory
     wait 3
     > And when you open them again...
     wait 3
+    mood dawn
     music sunrise loop
     > You see the sun coming up.
     wait 3

@@ -205,6 +205,7 @@ scene finale_message
     goto research_base_main_room_choice
 
 scene notice
+    page report
     art letterhead
     > 09/20/2004
     > ATTENTION TO ALL DENDROLOGY BIOENGINEERING PROJECT PERSONNEL:
@@ -383,6 +384,7 @@ scene search_research_rooms
     wait 3
     > This is what it says:
     wait 3
+    page alexandra
     art binary
     > Dr. Try, I couldn't agree more.
     > For the sake of urgency I am opting to write out to you instead of encoding my message.
@@ -470,6 +472,7 @@ scene search_ops_office
 
 scene ops_message_one
     > This is what it reads:
+    page report
     art letterhead
     > 11/03/2004
     > Director Mary,
@@ -532,6 +535,7 @@ scene cabinet_306
     >
     > This is what it says:
     wait 6
+    page report
     > Mrs. G.,
     > I have looked into your request.
     > I regret to inform you that it is impossible to destroy it.
@@ -548,6 +552,7 @@ scene cabinet_094
     >
     > This is what it says:
     wait 8
+    page report torn
     > The transition between a fully ionized plasma and a partially ionized plasma, and vice versa, is often discontinuous. When the input energy to the plasma increases gradually, the degree of ionization jumps suddenly from a fraction of 1 percent to full ionization.
     > Under certain conditions, the border between a fully ionized and a weakly ionized plasma is very sharp.
     > Therefore, an exposure to the fully ionized plasma would result in significant decay.

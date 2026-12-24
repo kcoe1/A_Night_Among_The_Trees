@@ -394,8 +394,6 @@ scene seat
             > There are 7 entries.
             wait 5
             goto notebook
-        * [endings > 0] Turn to the pages in your own handwriting.
-            goto own_pages
         * Stand up and do something else.
             > You have had enough sitting and decide to do something else.
             wait 3
@@ -432,53 +430,6 @@ scene reflect
         > These woods are unnerving. It's so easy to get lost.
         > You wonder if you've gone straight, right, left, right, back yet.
         wait 6
-    if marked girlGone
-        > You look over at the seat where the girl was sitting. You hope she's going to be okay.
-        wait 5
-    if marked cabin
-        > You can still taste that slop. Whoever they were, they set a place for you at the table.
-        > When was the last time anyone sat across from them?
-        wait 6
-    if marked factory and marked electricity
-        > You left the power on at the factory. Somebody is going to notice. You almost hope they do.
-        wait 5
-    if marked keypad
-        > You've worked there for years. You have never once seen who sits in the manager's office.
-        wait 5
-    if has Ms. Ravenlock's gift
-        > You turn Ms. Ravenlock's key over in your hand. She said she found it in the woods.
-        > You wonder who dropped it. And whether they were running.
-        wait 6
-    if has camera and not has film
-        > You wind the empty camera, just to hear it click. Someone at the factory must have some film.
-        wait 5
-    if has huge diamond
-        > The diamond is heavy in your pocket. It would buy a very different life than the one waiting for you.
-        wait 5
-    if marked friend
-        > You smile, thinking of that dog. You hope it has somewhere warm to sleep.
-        wait 5
-    if has grappling hook
-        > From the top of the rockslide you could see everything. Everything but a way out.
-        wait 5
-    if marked compassHint
-        > The page from the tree said these exact words brought someone home. You practice them under your breath.
-        wait 5
-    if deaths > 0
-        > And there is something else. You keep remembering things that haven't happened.
-        wait 5
-    if reached 1
-        > Cold water closing over your face.
-        wait 3
-    if reached 8
-        > A switch in your hand, and then a white light.
-        wait 3
-    if reached 13
-        > Wood creaking, much too close.
-        wait 3
-    if deaths > 0
-        > Only dreams. You must have nodded off on that bench.
-        wait 5
     > And to top it all off you are now riding a mysterious bus.
     wait 3
     > You stare out the window sprinkled with rain, contemplating the night's events.
@@ -532,6 +483,7 @@ scene notebook
             goto notebook
 
 scene entry_one
+    page maggie_child
     > I CAN'T BELIEVE ITS REAL!!!!!
     > oh my god i am literally sitting on THE MIDNIGHT BUS rght now!
     > like literally like i cannot stop hypervenilating
@@ -575,6 +527,7 @@ scene entry_one
     goto notebook
 
 scene entry_two
+    page maggie_older
     > reporter Maggie, signing back in for the scoop of a lifetime
     > the midnight bus!! what is it? where is it? is it free?
     > dear reader, all in due time
@@ -603,6 +556,7 @@ scene entry_two
     goto notebook
 
 scene entry_three
+    page margaret_1985
     > 7/4/85
     > I just needed some time to think.
     > I really messed up.
@@ -613,6 +567,7 @@ scene entry_three
     goto notebook
 
 scene entry_four
+    page margaret
     > February 11, 2003
     > I need to organize my thoughts.
     > Reflecting on it, it's remarkable that I came across this bus.
@@ -651,6 +606,7 @@ scene entry_four
     goto notebook
 
 scene entry_five
+    page margaret
     > December 3, 2003
     > They shut down the factory today.
     > And I guess that turns off electricity for the whole area.
@@ -670,6 +626,7 @@ scene entry_five
     goto notebook
 
 scene entry_six
+    page margaret_lost
     > M a rch
     > I kno w im l  osing m y min d
     > i veb eeen in the wOOds fo r too long
@@ -684,60 +641,17 @@ scene entry_six
     goto notebook
 
 scene entry_seven
+    page margaret_lost
     art the_trees_are_a_street
     read Press enter when you're done reading.
     goto notebook
 
 scene entry_eight
+    page margaret
     > Route to cave:
     > After entering woods, go right, left, left.
     read Press enter when you're done reading.
     goto notebook
-
-scene own_pages
-    > You turn past the other entries, to pages you don't remember filling.
-    > It's your handwriting.
-    wait 3
-    > The ink only shows under the purple light. This is what it reads:
-    wait 3
-    if reached 1
-        > The rocks in the creek are slick. The water is shallow. Why didn't I just run through it?
-    if reached 2
-        > It only wanted me to be polite.
-    if reached 3
-        > One bite. ONE. Never a second spoonful.
-    if reached 4
-        > I took the hatchet once. I think I was happy. That's the part that scares me.
-    if reached 5
-        > The window in the cabin sticks, but it opens if you force it. Don't sit there and wait.
-    if reached 6
-        > You can't climb the rockslide with your bare hands. You'd need a rope. And something to put on the end of it.
-    if reached 7
-        > I waited for the bus until I couldn't stand. It never came. It was never going to come.
-    if reached 8
-        > The floor in the power room is wet. Wear the rubber gloves.
-    if reached 9
-        > The driver wants to see a pass. This notebook IS the pass.
-    if reached 10
-        > Yellow eyes in the woods. If you see them there's no use running.
-    if reached 11
-        > He remembers when you run from him. He doesn't forgive it.
-    if reached 12
-        > The cave goes two ways. Only one of them breathes.
-    if reached 13
-        > The trees go quiet first. Then the creaking starts. It hates the light. IT HATES THE LIGHT.
-    if reached 14 or reached 15 or reached 16 or reached 17
-        > I made it home. I know I made it home. So why am I back on this bus?
-    if reached 18
-        > Read the rules on her door. All ten of them. She means every one.
-    if reached 19
-        > We went to fight it with nothing but an axe. Never again. There has to be something in that lab.
-    if reached 20
-        > Margaret, if you're reading this: thank you.
-    if endings < 5
-        > The rest of the pages are blank. For now.
-    read Press enter when you're done reading.
-    goto seat
 
 scene buses_am_i_right
     > She rolls her eyes.

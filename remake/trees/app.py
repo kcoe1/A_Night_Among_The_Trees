@@ -6,6 +6,7 @@ from . import TITLE, look, progress
 from . import engine as events
 from .audio import Audio
 from .engine import Game
+from .pages import PaperPage
 from .panels import ArtPanel, ChoicePanel, SidePanel, StoryPanel
 from .paths import RESOURCES
 from .story import load_story
@@ -38,6 +39,9 @@ class App:
         self.side = SidePanel(self.game.story.endings)
         self.place = "title"
         self.now = 0.0
+        self.page = None            # a sheet of paper held up in front
+        self.colours = look.PLACES["title"]
+        self.mood = None
 
         self.waiting = None         # the event we are waiting on
         self.until = 0.0
@@ -60,7 +64,16 @@ class App:
             answer = None
             getattr(self, "on_" + type(event).__name__.lower())(event)
 
+    def on_page(self, event):
+        self.page = PaperPage(event.style, event.torn, self.now)
+
+    def on_mood(self, event):
+        self.mood = event.name
+
     def on_say(self, event):
+        if self.page:
+            self.page.write(event.text)
+            return
         # a new paragraph starts after every pause or answer
         if self.paragraph_over:
             self.text.gap()
@@ -73,6 +86,9 @@ class App:
     paragraph_over = True
 
     def on_art(self, event):
+        if self.page:
+            self.page.draw_on(self.game.story.art[event.name])
+            return
         self.art.show(event.name, self.now)
 
     on_backdrop = on_art
@@ -80,7 +96,7 @@ class App:
     def on_place(self, event):
         if event.name in ("title", "bus_stop") and self.place in ("title", "endings", "credits"):
             self.text.clear()
-        self.place = event.name
+        self.place, self.mood = event.name, None
 
     def on_music(self, event):
         self.audio.play(event.name, event.loop, event.volume)
@@ -115,6 +131,10 @@ class App:
 
     def on_read(self, event):
         prompt = event.prompt.replace("Press enter", "Press space")
+        if self.page:
+            self.page.prompt = prompt
+            self.start_waiting(event)
+            return
         self.menu = ChoicePanel(prompt, ["Continue"], None, False, self.now)
         self.start_waiting(event)
 
@@ -139,6 +159,16 @@ class App:
             self.text.gap()
         self.advance(number)
 
+    def turn_page(self, step=1):
+        if self.page.turn(step) or step < 0:
+            return
+        page, self.page = self.page, None
+        if not page.bound:  # a loose paper may not turn up again, so keep its words
+            for line in page.lines:
+                if isinstance(line, str):
+                    self.text.say(line)
+        self.advance()
+
     def answer_typed(self):
         pygame.key.set_repeat()
         self.text.chose(self.typed or "...")
@@ -161,6 +191,10 @@ class App:
             self.key(event)
 
     def click(self, position):
+        if self.page:
+            if self.now - self.page.opened > PaperPage.RISE:
+                self.turn_page(-1 if position[0] < self.screen.get_width() * .3 else 1)
+            return
         for name, box in self.side.controls.items():
             if box.collidepoint(position):
                 self.control(name)
@@ -198,6 +232,11 @@ class App:
                 self.typed = self.typed[:-1]
             elif event.unicode.isprintable() and len(self.typed) < 60:
                 self.typed += event.unicode
+        elif self.page:
+            if event.key in (pygame.K_SPACE, pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_RIGHT):
+                self.turn_page()
+            elif event.key == pygame.K_LEFT:
+                self.turn_page(-1)
         elif event.key == pygame.K_m:
             self.control("mute")
         elif event.key == pygame.K_q:
@@ -246,10 +285,21 @@ class App:
                 and self.menu.time_left(self.now) <= 0:
             self.answer(None)
 
+    def blend_colours(self, seconds):
+        """Drifts towards the colours of this moment, so the light never jumps."""
+        target = look.PLACES[self.place] if self.mood is None else look.LIGHTS[self.mood]
+        if self.colours != target:
+            part = min(1, seconds * 3)
+            blended = tuple(tuple(a + (b - a) * part for a, b in zip(old, new))
+                            for old, new in zip(self.colours, target))
+            near = all(abs(a - b) < 1 for old, new in zip(blended, target)
+                       for a, b in zip(old, new))
+            self.colours = target if near else blended
+
     def draw(self):
         width, height = self.screen.get_size()
         self.scale = scale = min(width / DESIGN_SIZE[0], height / DESIGN_SIZE[1])
-        background, panel, art_colour = look.PLACES[self.place]
+        background, panel, art_colour = self.colours
         mouse = pygame.mouse.get_pos()
         self.screen.fill(background)
         edge = round(18 * scale)
@@ -278,6 +328,8 @@ class App:
             self.draw_typing(below, scale)
         else:
             self.draw_pause(below, scale)
+        if self.page:
+            self.page.draw(self.screen, scale, self.now)
         pygame.display.flip()
 
     def draw_typing(self, box, scale):
@@ -302,7 +354,9 @@ class App:
 
     def run(self):
         while self.running:
-            self.now += min(self.clock.tick(60) / 1000, .25)
+            passed = min(self.clock.tick(60) / 1000, .25)
+            self.now += passed
+            self.blend_colours(passed)
             for event in pygame.event.get():
                 self.handle(event)
             self.update()

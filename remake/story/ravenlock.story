@@ -33,6 +33,7 @@ scene outside_ravenlock_house
 scene ops_message_two
     > This is what it reads:
     wait 3
+    page report
     art letterhead
     > 05/14/2002
     > Containment of X443F1 has been breached.
@@ -142,6 +143,7 @@ scene no_gift
     goto stabbed_on_porch
 
 scene stabbed_on_porch
+    mood blood
     > Before you know it, Ms. Ravenlock has revealed a dagger from inside her robe!
     wait 3
     > Ms. Ravenlock stabs you right in the heart with frightening speed.
@@ -293,6 +295,7 @@ scene reading_hour
             wait 5
             > "I regret asking you to fetch my book, dear. But entering upon my room is unforgivable."
             wait 5
+            mood blood
             > Before you know it, Ms. Ravenlock has revealed a dagger from inside her robe!
             wait 3
             > Ms. Ravenlock stabs you right in the heart with frightening speed.
@@ -370,6 +373,7 @@ scene ravenlocks_gift
             goto stabbed_on_porch
 
 scene candle_blown_out
+    mood blood
     > Ms. Ravenlock grabs the only nearby candle and blows it out.
     > You are now in the darkness.
     wait 6
@@ -381,6 +385,7 @@ scene candle_blown_out
 
 scene stabbed_in_study
     wait 3
+    mood blood
     > Before you know it, Ms. Ravenlock has revealed a dagger from inside her robe!
     wait 3
     > Ms. Ravenlock stabs you right in the heart with frightening speed.

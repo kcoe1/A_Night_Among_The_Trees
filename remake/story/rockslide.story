@@ -88,6 +88,7 @@ scene swing_grappling_hook
 scene ops_message_three
     > This is what it reads:
     wait 3
+    page report
     art letterhead
     > 09/10/1997
     > All seven seemed to be acutely affected by X443D2.
@@ -129,6 +130,7 @@ scene clifftop
                         wait 3
                         > This is what the first paper reads:
                         wait 3
+                        page margaret torn
                         > 12/01/2003
                         > That lumber mill manager stole it!!
                         > He must have found out that I had set up my research base there.

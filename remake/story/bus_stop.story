@@ -50,6 +50,10 @@ scene first_night
 
 scene bus_stop
     backdrop road
+    if marked electricity
+        mood streetlight
+    else
+        mood bus_stop
     if marked electricity and not marked lamp notice
         > As you return to the bus stop you notice the streetlight is now on.
         mark lamp notice
@@ -224,6 +228,7 @@ scene nap_choice
 scene chased
     wait 3
     > They begin approaching you, gaining speed with each step.
+    mood danger
     music suspense once
     wait 3
     > You run for your life, running as fast as you can.
@@ -270,6 +275,7 @@ scene log
             goto too_slow
 
 scene creek
+    mood creek
     > You keep running and come upon a creek, darkened by night sky.
     wait 3
     > You cannot see the bottom.

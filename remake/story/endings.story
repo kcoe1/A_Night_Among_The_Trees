@@ -1,6 +1,7 @@
 # Game over, hints and the other endings
 
 scene game_over
+    mood blood
     music game_over loop
     > YOU HAVE DIED.
     wait 2
@@ -21,6 +22,7 @@ scene death_teardown
     goto hint_offer
 
 scene hint_offer
+    mood endings
     if deaths_explained = 0 and deaths > 0
         > Do not fret that you have died!
         > This game is meant to be played multiple times.
@@ -90,6 +92,7 @@ scene recall_message
     goto main
 
 scene hunter_ending
+    mood hunter
     count checkpoint = 0
     wait 8
     > YOU HAVE BECOME A HUNTER.
@@ -97,54 +100,59 @@ scene hunter_ending
     art ending_hunter
     wait 3
     ending 4
-    goto survive_reached
+    goto other_ending_reached
 
 scene void_ending
+    mood void
     music game_over loop
     > YOU ARE LOST IN THE VOID.
     wait 2
     > o -/- |\
     wait 3
     ending 9
-    goto survive_reached
+    goto other_ending_reached
 
 scene safe_ending
+    mood dawn
     count checkpoint = 0
     > YOU SURVIVED THE NIGHT!!! Congratulations!
     wait 2
     art ending_safe
     wait 2
     ending 14
-    goto die_reached
+    goto good_ending_reached
 
 scene diamond_ending
+    mood diamond
     count checkpoint = 0
     > YOU SURVIVED THE NIGHT!!! Congratulations!
     wait 2
     art ending_rich
     wait 2
     ending 16
-    goto die_reached
+    goto good_ending_reached
 
 scene photo_ending
+    mood dawn
     count checkpoint = 0
     > YOU SURVIVED THE NIGHT!!! Congratulations!
     wait 2
     art ending_photo
     wait 3
     ending 15
-    goto die_reached
+    goto good_ending_reached
 
 scene joyful_ending
+    mood dawn
     count checkpoint = 0
     > YOU SURVIVED THE NIGHT!!! Congratulations!
     wait 2
     art ending_rich_photo
     wait 2
     ending 17
-    goto die_reached
+    goto good_ending_reached
 
-scene die_reached
+scene good_ending_reached
     > You have reached ending #{ending}.
     > "{title}"
     > There are 20 endings to reach in this game.
@@ -154,7 +162,7 @@ scene die_reached
     count good_endings + 1
     goto death_teardown
 
-scene survive_reached
+scene other_ending_reached
     > You have reached ending #{ending}.
     > "{title}"
     >

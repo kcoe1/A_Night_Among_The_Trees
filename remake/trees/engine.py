@@ -41,6 +41,19 @@ class Place:
 
 
 @dataclass
+class Mood:
+    """Recolours the window for a moment in the story."""
+    name: str
+
+
+@dataclass
+class Page:
+    """Opens a sheet of paper: text goes onto it until the next Read is answered."""
+    style: str      # one of look.PAGES
+    torn: bool      # ripped out of something
+
+
+@dataclass
 class Wait:
     seconds: float
 
@@ -117,6 +130,8 @@ class Game:
         self.calls = []     # each call holds a list of [steps, position]
         self.music = None
         self.art = None
+        self.mood = None
+        self.on_page = False
         self.recent = []            # what was said since the last choice
         self.checkpoint = None      # the night as it was at the last choice
         self.saved_night = None     # a checkpoint from an earlier session
@@ -191,7 +206,7 @@ class Game:
     def play(self):
         while True:
             if self.scene.place != self.place:
-                self.place = self.scene.place
+                self.place, self.mood = self.scene.place, None
                 yield Place(self.place)
             step = self._next_step()
             yield from getattr(self, "_do_" + step.kind)(step)
@@ -225,7 +240,8 @@ class Game:
             "calls": calls, "scene": self.scene.name, "items": self.state.items,
             "marks": self.state.marks, "memories": self.state.memories,
             "numbers": {k: v for k, v in self.state.numbers.items() if k not in LASTING},
-            "music": self.music, "art": self.art, "recent": self.recent})
+            "music": self.music, "art": self.art,
+            "mood": self.mood, "recent": self.recent})
 
     def _return_to(self, moment):
         moment = copy.deepcopy(moment)
@@ -239,6 +255,9 @@ class Game:
         state.numbers = {**moment["numbers"], **lasting}
         self.place = self.scene.place
         yield Place(self.place)
+        self.mood = moment["mood"]
+        if self.mood:
+            yield Mood(self.mood)
         if moment["music"]:
             yield Music(*moment["music"])
         if moment["art"]:
@@ -285,11 +304,22 @@ class Game:
 
     def _do_say(self, step):
         for line in self._fill_in(step.value).split("\n"):
-            self.recent.append(line)
+            if not self.on_page:
+                self.recent.append(line)
             yield Say(line)
 
+    def _do_page(self, step):
+        style, _, torn = step.value.partition(" ")
+        self.on_page = True
+        yield Page(style, torn == "torn")
+
+    def _do_mood(self, step):
+        self.mood = step.value
+        yield Mood(step.value)
+
     def _do_art(self, step):
-        self.art = step.value
+        if not self.on_page:
+            self.art = step.value
         yield Art(step.value)
 
     def _do_backdrop(self, step):
@@ -322,6 +352,7 @@ class Game:
 
     def _do_read(self, step):
         yield Read(step.value)
+        self.on_page = False
 
     def _do_goto(self, step):
         self._enter(step.value)

@@ -19,6 +19,7 @@ scene factory_outside
     goto factory_outside_choice
 
 scene factory_outside_choice
+    mood factory
     backdrop factory
     music forest loop
     > What would you like to do?
@@ -71,6 +72,10 @@ scene factory_outside_choice
             goto factory_outside_choice
 
 scene factory_main
+    if marked electricity
+        mood machines
+    else
+        mood factory
     > The factory's main floor spreads out in front of you.
     > Towering woodworking machines line up in rows.
     > Logs, planks, and other forms of wood fill up the rest of the room.
@@ -268,6 +273,7 @@ scene desk
             goto desk
 
 scene paper_message
+    page report
     art letterhead
     > 09/20/2004
     > ATTENTION TO THE DENDROLOGY BIOENGINEERING PROJECT MATERIALS MANUFACTURING SUPERVISOR:
@@ -283,6 +289,10 @@ scene paper_message
     goto desk
 
 scene storage_room
+    if marked electricity
+        mood machines
+    else
+        mood factory
     > You look around the storage room.
     if not has gloves
         > There are two items that interest you.
@@ -313,6 +323,10 @@ scene storage_room
             goto storage_room
 
 scene power_room
+    if marked electricity
+        mood machines
+    else
+        mood factory
     > You enter the power room.
     > The power room is filled with electrical equipment you don't understand.
     > But you do know where the switchboard is.
@@ -331,12 +345,14 @@ scene power_choice
                     wait 3
                     music factory loop
                     mark electricity
+                    mood machines
                     count power_starts + 1
                     > The lights immediately turn on, and you can hear machinery humming.
                     wait 3
                     goto power_choice
                 else
                     > Suddenly you feel a large surge of electricity shoot through you.
+                    mood surge
                     music electrocution once
                     wait 3
                     > The electrocution stops your heart, and you collapse.
@@ -357,6 +373,7 @@ scene power_choice
                 wait 3
                 music forest loop
                 unmark electricity
+                mood factory
                 > The power is now off.
                 wait 3
                 goto power_choice
