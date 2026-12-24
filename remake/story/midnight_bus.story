@@ -167,6 +167,7 @@ scene driver_choice
             > Now you will be able to always find your way back to the bus stop.
             > No matter how lost you are.
             give bus compass
+            solve 10
             count compass_starts + 1
             wait 9
             music midnight_bus loop

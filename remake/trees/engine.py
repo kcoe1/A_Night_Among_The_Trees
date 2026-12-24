@@ -121,6 +121,7 @@ class State:
     memories: dict = field(default_factory=dict)
     endings: list = field(default_factory=list)
     written: list = field(default_factory=list)     # endings in the player's own journal
+    solved: list = field(default_factory=list)      # endings the player knows how to avoid
 
 
 class Game:
@@ -288,6 +289,7 @@ class Game:
         items, memories = self.carried
         return {
             "endings": self.state.endings, "written": self.state.written,
+            "solved": self.state.solved,
             "numbers": {k: v for k, v in self.state.numbers.items() if k in LASTING},
             "items": items, "memories": memories, "fingerprint": self.fingerprint,
             "night": self.checkpoint if in_a_night else self.saved_night,
@@ -296,6 +298,7 @@ class Game:
     def restore(self, saved):
         self.state.endings = [n for n in saved.get("endings", []) if n in self.story.endings]
         self.state.written = [n for n in saved.get("written", []) if n in self.state.endings]
+        self.state.solved = [n for n in saved.get("solved", []) if n in self.story.endings]
         self.state.numbers = dict(saved.get("numbers", {}))
         self.state.items = list(saved.get("items", []))
         self.state.memories = dict(saved.get("memories", {}))
@@ -435,6 +438,12 @@ class Game:
                 self.state.written.append(number)
         yield from ()
 
+    def _do_solve(self, step):
+        """"solve 8": the player got past ending 8. Remembered from night to night."""
+        if int(step.value) not in self.state.solved:
+            self.state.solved.append(int(step.value))
+        yield from ()
+
     def _do_list(self, step):
         if step.value == "items":
             for item in self.state.items:
@@ -443,7 +452,7 @@ class Game:
             for number in sorted(self.state.written):
                 ending = self.story.endings[number]
                 yield Say(ending.title, heading=True)
-                yield Say(ending.entry)
+                yield Say(ending.solved if number in self.state.solved else ending.entry)
                 yield Say("")
         else:
             for number in self.state.endings:

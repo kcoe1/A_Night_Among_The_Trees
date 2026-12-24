@@ -1,61 +1,27 @@
 # Text for you to approve
 
-Everything here is in the game now, because you asked for it, but the wording is mine until you say it's right.
-Tell me what to change, or edit it yourself in the file named.
+Only the lines marked **NEW** are waiting for your OK. Everything else is approved.
+To change one yourself, edit `story/endings.txt` (the last two columns).
 
-## Writing in the notebook (`story/midnight_bus.story`, scene `seat`)
-
-When the player sits down and has reached one new ending since they last sat there:
-
-> You open the notebook to a blank page near the back.
-> Your hand starts moving before you know what it's writing.
-> It's about something that hasn't happened tonight. But you remember it.
-
-When there is more than one:
-
-> You open the notebook to the blank pages near the back.
-> Your hand fills one page. And then another.
-> They're about things that haven't happened tonight. But you remember every one of them.
-
-The new choice in the notebook: "Read what you wrote."
-
-## What the player writes (`story/endings.txt`, last column)
-
-Each entry has the ending's name as its title. No numbers are shown.
-
-- **A Watery Grave**: Do NOT hop across the rocks. Just run through the creek.
-- **An Ungrateful Guest**: That figure does not like being told no. Be polite, and get out of there.
-- **Too Much of a Good Thing**: One bite of the slop is enough. Do NOT go back for more.
-- **The Hunter**: I took the hatchet. I don't really want to write about it.
-- **Harvested**: Don't sit around waiting in that cabin. Try the window.
-- **Slip and Fall**: I can't climb that rockslide with my bare hands. I need a rope, and something to hook it with.
-- **One Day My Bus Will Come**: The bus isn't coming. Stop waiting for it.
-- **A Sudden Shock**: The power room floor is wet. Find some gloves first!
-- **The Void**: The driver wants a bus pass. I think this notebook is it.
-- **Eaten by Wolves**: There are wolves in the woods. Going back and then right was a bad idea.
-- **Hunted**: If I run from that figure, they'll find me again. And they don't miss.
-- **Bear Attack**: There's a bear in the cave. Go left, not right.
-- **A Night Among the Trees**: The trees can move. THE TREES CAN MOVE. At least it doesn't seem to like the light.
-- **Safe and Sound**: I made it home, dog and all. So why am I back here?
-- **Photographic Evidence**: I got a picture of it! Now if I could just find that camera.
-- **Safe and Sound... and rich!**: I sold that diamond. I was rich! So why am I on a bus?
-- **Safe and Sound... and rich! And you have photographic evidence!**: I was rich, AND I had a picture of it. That was a good one.
-- **Rule Breaker**: Follow Ms. Ravenlock's rules. ALL of them.
-- **Decapitation**: Don't try to catch an axe. There has to be something better in that lab.
-- **True Ending**: Margaret and I made it out. I hope she likes Oregon.
-
-## Short labels you haven't mentioned yet
-
-- Title screen: "Continue where you left off."
-- Research base: "Say something out loud."
-- Hint list: "No, thanks."
-- Walkthrough: "Next set of questions.", "Previous page.", "Return to the title screen."
-- Around the edges: "You are carrying", "nothing yet", "Endings found", "Sound", "Reread: quick / slow",
-  "Full screen", "space to skip", "Continue", "Press space to turn the page."
-
-## Settled
-
-- The menu after dying, and the reflections on the slop, the factory manager, the dog, the diamond,
-  Ms. Ravenlock's gift and "strangely familiar": approved, in the game.
-- The reflections on the girl and on the empty camera: turned down, not in the game.
-- Ending 20 is called "True Ending".
+| Entry title | Until they work it out | Once they have | Changes when the player... |
+| --- | --- | --- | --- |
+| A Watery Grave | **NEW** Those rocks in the creek were way too slippery. How deep is that water, anyway? | Do NOT hop across the rocks. Just run through the creek. | runs through the creek |
+| An Ungrateful Guest | That figure does not like being told no. Be polite, and get out of there. | **NEW** Be polite, look around, and leave through the window. | escapes through the cabin window |
+| Too Much of a Good Thing | **NEW** I should not have gone back for seconds. | One bite of the slop is enough. Do NOT go back for more. | gets past the slop |
+| The Hunter | I took the hatchet. I can always go back. | (stays the same) |  |
+| Harvested | **NEW** Don't sit around waiting in that cabin. There has to be another way out. | **NEW** Don't sit around waiting in that cabin. Go through the window. | escapes through the cabin window |
+| Slip and Fall | I can't climb that rockslide with my bare hands. I need a rope, and something to hook it with. | **NEW** The grappling hook works! That rockslide is no problem now. | uses the grappling hook on the rockslide |
+| One Day My Bus Will Come | I don't think the real bus is coming. | (stays the same) |  |
+| A Sudden Shock | **NEW** The power room floor is wet. I need something to cover my hands. | **NEW** The power room floor is wet. Wear the gloves! | turns on the power with gloves |
+| The Void | The driver wants a bus pass. I think this notebook is it. | (stays the same) |  |
+| Eaten by Wolves | There are wolves in the woods. I need to be careful! | **NEW** There are wolves in the woods. At least the compass can get me out of there. | gets the bus compass |
+| Hunted | If I run from that figure, they'll find me again. And they don't miss. | **NEW** That figure was Margaret! Turning on the transmitter brought her back. | meets Margaret with the hood off |
+| Bear Attack | **NEW** There's a bear in the cave. I should have gone the other way. | There's a bear in the cave. Go left, not right. | goes left in the cave |
+| A Night Among the Trees | The trees can move. THE TREES CAN MOVE. | **NEW** The trees can move. But they won't go near the light at the bus stop. | is saved by the streetlight |
+| Safe and Sound | I made it home, dog and all. So why am I back here? | (stays the same) |  |
+| Photographic Evidence | **NEW** I had proof! Then the camera went missing. I know I didn't misplace it. | (stays the same) |  |
+| Safe and Sound... and rich! | I sold that diamond. I was rich! So why am I on a bus? | (stays the same) |  |
+| Safe and Sound... and rich! And you have photographic evidence! | I was rich, AND I had a picture of it. That was a good one. | (stays the same) |  |
+| Rule Breaker | Follow Ms. Ravenlock's rules. ALL of them. | **NEW** Follow the rules, and Ms. Ravenlock is a pretty good host. She even gave me a gift. | accepts Ms. Ravenlock's gift |
+| Decapitation | Don't try to catch an axe. There has to be something better in that lab. | **NEW** Forget the axe. Thermal, fully ionized. That's the one. | uses the right plasma gun |
+| True Ending | Margaret and I made it out. I hope she likes Oregon. | (stays the same) |  |

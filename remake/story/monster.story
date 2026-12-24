@@ -260,6 +260,7 @@ scene chase_5
         > You reach the bus stop, completely out of breath and collapse on the bench.
         > You close your eyes and let out a breath.
         wait 5
+        solve 13
         > You look towards the woods, and see the moving tree shy away from the light of the streetlamp.
         wait 3
         > It lumbers back into the woods.

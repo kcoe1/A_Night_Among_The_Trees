@@ -347,6 +347,7 @@ scene power_choice
                     mark electricity
                     mood machines
                     count power_starts + 1
+                    solve 8
                     > The lights immediately turn on, and you can hear machinery humming.
                     wait 3
                     goto power_choice

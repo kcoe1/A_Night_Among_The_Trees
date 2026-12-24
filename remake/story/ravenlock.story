@@ -357,6 +357,7 @@ scene ravenlocks_gift
         * Yes.
             > You humbly accept the gift Ms. Ravenlock has presented to you.
             give Ms. Ravenlock's gift
+            solve 18
             wait 3
             > "I must go rest now. Take care, dear."
             wait 3

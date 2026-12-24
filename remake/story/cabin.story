@@ -81,6 +81,7 @@ scene slop
         * Do nothing.
     > The figure says nothing.
     wait 3
+    solve 3
     > They get up and go into the connecting room. You are now alone.
     wait 3
     art cabin_empty
@@ -111,6 +112,8 @@ scene alone_in_the_cabin
                     wait 3
                     > You can hear the mysterious figure heading for the room.
                     wait 3
+                    solve 2
+                    solve 5
                     > You quickly launch yourself out of the cabin, running as fast as you can.
                     > You look back and see the figure standing in the doorway of the cabin, But they're not chasing you.
                     wait 3
@@ -428,6 +431,8 @@ scene figure_part_two
                     wait 3
                     > You can hear the mysterious figure heading for the room.
                     wait 3
+                    solve 2
+                    solve 5
                     > You quickly launch yourself out of the cabin, running as fast as you can.
                     > You look back and see the figure standing in the doorway of the cabin, But they're not chasing you.
                     wait 8

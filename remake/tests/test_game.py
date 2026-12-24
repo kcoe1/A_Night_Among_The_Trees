@@ -121,6 +121,30 @@ class PlayTest(unittest.TestCase):
         self.assertEqual(titles, ["A Watery Grave", "A Night Among the Trees"])
         self.assertEqual(game.number("unwritten"), 0)
 
+    def test_journal_changes_once_a_challenge_is_solved(self):
+        game = Game(STORY)
+        game.state.written = [8]
+        game.state.marks, game.state.items = [], ["gloves"]
+        game._enter("power_choice")
+        script = game.play()
+        event = next(script)
+        while not isinstance(event, Choose):
+            event = next(script)
+        entry = [say.text for say in game._do_list(Step("list", "entries"))][1]
+        self.assertEqual(entry, STORY.endings[8].entry)
+        script.send(0)
+        while not isinstance(next(script), Choose):
+            pass
+        again = Game(STORY)
+        again.restore(json.loads(json.dumps({**game.export(), "endings": [8]})))
+        entry = [say.text for say in again._do_list(Step("list", "entries"))][1]
+        self.assertEqual(entry, STORY.endings[8].solved)
+        self.assertNotEqual(STORY.endings[8].entry, STORY.endings[8].solved)
+
+    def test_every_second_version_can_be_reached(self):
+        solved = {int(step.value) for _, step in STEPS if step.kind == "solve"}
+        self.assertEqual(solved, {n for n, e in STORY.endings.items() if e.solved != e.entry})
+
     def test_journal_is_in_ending_order(self):
         game = Game(STORY)
 

@@ -78,6 +78,7 @@ scene at_the_rockslide
             goto bus_stop
 
 scene swing_grappling_hook
+    solve 6
     > You swing your grappling hook and release, sending the hook high into the air.
     > It catches onto a rock at the very top and you start to make your ascent.
     wait 6

@@ -330,6 +330,7 @@ scene fire_plasma_gun
     > You aim the plasma gun right at the moving tree towering before you.
     wait 3
     if remembers plasma good
+        solve 19
         > You pull the trigger.
         wait 3
         > The tree rears back and falls to the ground the moment the plasma makes contact with it.

@@ -287,6 +287,7 @@ scene creek
             > You run straight through the creek.
             > Fortunately, the creek is shallow and the current is weak.
             wait 3
+            solve 1
             > You safely make it to the other side.
             > You turn back, and the figure has stopped at the edge of the creek.
             wait 3

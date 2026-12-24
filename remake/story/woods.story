@@ -451,6 +451,7 @@ scene inside_cave
     > There seems to be two paths on opposite sides. Do you head left or right?
     choose I would like to...
         * Head left.
+            solve 12
             > You head down the path to the left.
             wait 3
             if not has huge diamond

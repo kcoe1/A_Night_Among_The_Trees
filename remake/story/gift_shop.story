@@ -503,6 +503,7 @@ scene figure_unmasked
             goto maggie_story
 
 scene maggie_story
+    solve 11
     mood gift_shop
     > "Sorry, hi. I'm Margaret."
     wait 3

@@ -46,6 +46,7 @@ growing up), `alexandra` (the lab), `player`, `report` (typed) and `newspaper` (
 | --- | --- |
 | `give rope` / `take rope` | Adds or removes an item. |
 | `mark met dog` / `unmark met dog` | Remembers that something happened tonight. |
+| `solve 8` | The player got past what causes ending 8, so their notebook entry changes for good. |
 | `count steps + 1` | Changes a number (`+`, `-` or `=`). |
 
 Test them with `if`, `elif` and `else`: `has rope`, `marked met dog`, `reached 13` (that
@@ -64,8 +65,8 @@ ending has been found), `steps > 7`, `endings = 0`. Join them with `not`, `and`,
 | `call SCENE` | Plays another scene, then comes back. |
 | `die 7` | The player dies and reaches ending 7. |
 
-The endings are in `endings.txt`: number, title, hint and what the player writes about it in the
-notebook, separated by `|`.
+The endings are in `endings.txt`: number, title, hint, what the player writes about it in the
+notebook, and what that entry says once they have worked it out, separated by `|`.
 
 After a change, start the game with `python play.py`. If something doesn't fit, the message
 names the file and line. `python -m unittest discover tests` checks the whole story.
