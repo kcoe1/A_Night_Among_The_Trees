@@ -1,6 +1,20 @@
-# The player's journal entries
+# For you to check: names I had to make up in Remake 2
 
-All approved. Nothing is waiting for review.
+No story text was added. These are labels for the new screens.
+
+- **Documents screen groups and names** (`story/documents.txt`):
+  - *The notebook*: First entry, Second entry, Third entry, Fourth entry, Fifth entry, Sixth entry, Seventh entry, Last page, What you wrote
+  - *Loose pages*: Note by the road, Page from the treetop, Page in the grass, Page under the trapdoor
+  - *Project files*: Paper under a rock, Paper in a branch, Notice to the supervisor, Notice to all personnel, Letter to Director Mary, Letter to Dr. Try, Memo in cabinet 306, Ripped report, Message on the floor
+  - *Other papers*: Newspaper article, Rules on the door, Sketch of the area, The girl's drawing
+- **Title screen:** "Load a saved game." and "Look through the documents you have found."
+- **Menu:** "Paused", "Keep going", "Save game", "Load game", "Documents", "Return to the title screen", "Quit game"
+- **Saving:** "Empty", "Replace?", "Load?", "Saved.", "Pick it again to replace this save.", "Pick it again to load it and leave this night."
+- **Place names on saves:** The bus stop, The Midnight Bus, The cabin, The Lonely Beaver, Ms. Ravenlock's house, The rockslide, The factory, The woods, The research base
+- **Words inside drawings:** "BUS" on the bus stop, "MANAGER" on the office door
+
+## The player's journal entries (approved)
+
 To change one yourself, edit `story/endings.txt` (the last two columns).
 
 | Entry title | Until they work it out | Once they have | Changes when the player... |

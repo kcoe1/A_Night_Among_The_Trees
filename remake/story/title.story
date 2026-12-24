@@ -26,6 +26,12 @@ scene title_menu
             goto title_menu
         * [saved_night > 0] Continue where you left off.
             resume
+        * [saves > 0] Load a saved game.
+            open load
+            goto title_menu
+        * [documents > 0] Look through the documents you have found.
+            open documents
+            goto title_menu
         * [endings > 0] See what endings you have found.
             goto endings_found
         * [endings > 0] Access the game walkthrough.

@@ -60,6 +60,10 @@ HANDS = {
     "margaret": ("Caveat.ttf", 1.08, (34, 46, 98), 0),
     "margaret_lost": ("Caveat.ttf", 1.2, (30, 30, 40), 1),
     "alexandra": ("ShadowsIntoLight.ttf", 1.1, (26, 34, 52), 0),    # Alexandra G., at the lab
+    "ravenlock": ("HomemadeApple-Regular.ttf", .74, (38, 26, 30), 0),
+    "pencil": ("Caveat.ttf", 1.0, (92, 92, 98), 0),
+    "girl": ("PatrickHand-Regular.ttf", 1.0, (150, 60, 74), 0),
+    "light": ("Spectral-Medium.ttf", .92, (196, 158, 255), 0),
     "player": ("Kalam-Regular.ttf", .94, (32, 58, 60), 0),
     "typed": ("CourierPrime.ttf", .82, (36, 36, 38), 0),
     "printed": ("Tinos-Regular.ttf", .74, (40, 38, 36), 0),
@@ -68,9 +72,18 @@ HANDS = {
 # What a "page" line can ask for: (kind of paper, writing)
 PAGES = {name: ("notebook", name) for name in HANDS if name.startswith("ma")}
 PAGES.update(player=("notebook", "player"), report=("office", "typed"), alexandra=("office", "alexandra"),
-             newspaper=("newsprint", "printed"))
-PAPER = {"notebook": (238, 230, 206), "office": (232, 232, 226), "newsprint": (212, 206, 190)}
+             newspaper=("newsprint", "printed"), rules=("card", "ravenlock"),
+             sketch=("office", "pencil"), girl=("notebook", "girl"), floor=("floor", "light"))
+PAPER = {"notebook": (238, 230, 206), "office": (232, 232, 226), "newsprint": (212, 206, 190),
+         "card": (226, 214, 188), "floor": (15, 11, 25)}
+COVER = (30, 38, 66)        # the dark blue notebook
 RULE, MARGIN = (176, 194, 208), (214, 128, 122)
+
+PLACE_NAMES = {
+    "bus_stop": "The bus stop", "midnight_bus": "The Midnight Bus", "cabin": "The cabin",
+    "gift_shop": "The Lonely Beaver", "ravenlock": "Ms. Ravenlock's house",
+    "rockslide": "The rockslide", "factory": "The factory", "woods": "The woods",
+    "monster": "The woods", "research_base": "The research base", "finale": "The Lonely Beaver"}
 
 FONT_FILES = {"story": "Spectral-Medium.ttf", "quiet": "Spectral-Italic.ttf",
               "art": "DejaVuSansMono.ttf"}

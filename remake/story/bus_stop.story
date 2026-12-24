@@ -7,7 +7,10 @@ scene first_night
         > But you closed the factory up for the winter, and now you wait alone.
         wait 10
         > The road is empty.
-        art road
+        if marked electricity
+            art bus_stop_lit
+        else
+            art bus_stop
         wait 3
         > There is no bus in sight. The schedule says two should have come by now, yet no bus has traveled by.
         > The bus stop has a schedule and bench for you to rest on.
@@ -31,7 +34,10 @@ scene first_night
         > But you closed the factory up for the winter, and now you wait alone.
         >
         > The road is empty.
-        art road
+        if marked electricity
+            art bus_stop_lit
+        else
+            art bus_stop
         > There is no bus in sight. The schedule says two should have come by now, yet no bus has traveled by.
         > The bus stop has a schedule and bench for you to rest on.
         if not marked electricity
@@ -49,10 +55,11 @@ scene first_night
     goto bus_stop
 
 scene bus_stop
-    backdrop road
     if marked electricity
+        backdrop bus_stop_lit
         mood streetlight
     else
+        backdrop bus_stop
         mood bus_stop
     if marked electricity and not marked lamp notice
         > As you return to the bus stop you notice the streetlight is now on.
@@ -114,6 +121,7 @@ scene keep_waiting
 scene midnight_bus_arrives
     > You wait for the bus.
     wait 8
+    art headlights
     > Dark purple headlights appear on the horizon.
     wait 3
     if not marked Mbus
@@ -168,6 +176,7 @@ scene wait_forever
 scene nap_time
     > You rest your head on the cold, metal bench.
     > Closing your eyes, you try to not imagine all the horrors that could be lurking in the woods.
+    art blackout
     > You manage to fall asleep.
     wait 8
     > You open your eyes after some time, still tired despite your slumber.
@@ -185,6 +194,7 @@ scene nap_time
         mark figure
         goto nap_choice
     else
+        art hatchet
         > They throw a hatchet straight at your head with lightning speed!
         > It seems they weren't pleased you ran away...
         wait 5
@@ -199,6 +209,7 @@ scene nap_choice
         * Approach them.
             > You walk towards the figure.
             wait 3
+            art figure_close
             > You're steps away from them, when suddenly they raise their staff and swing at your head, making contact.
             goto wake_in_cabin
         * Say something to them.
@@ -213,6 +224,7 @@ scene nap_choice
             > They do not reply.
             wait 3
             > "If you think you can jump me you got another thing-"
+            art figure_close
             > But before you can finish, they rush towards you, raising their staff.
             wait 4
             > They swing at your head, making contact.
@@ -227,10 +239,12 @@ scene nap_choice
 
 scene chased
     wait 3
+    art figure_close
     > They begin approaching you, gaining speed with each step.
     mood danger
     music suspense once
     wait 3
+    art woods
     > You run for your life, running as fast as you can.
     wait 3
     > But they're gaining on you.
@@ -242,6 +256,7 @@ scene chased_choice
     > What would you like to do?
     choose I would like to...
         * Stop and allow them to reach you.
+            art figure_close
             > You stop, and within moments they are upon you.
             wait 3
             > Suddenly, they raise their staff and swing at your head, making contact.
@@ -254,7 +269,7 @@ scene chased_choice
             goto too_slow
 
 scene log
-    backdrop woods_figure
+    art log
     > As you run, a large log blocks your path.
     wait 3
     > What would you like to do?
@@ -262,12 +277,14 @@ scene log
         * Jump over the log.
             > You swiftly jump over the log, hoping to gain some distance between you and the shadowy figure.
             wait 3
+            art woods_figure
             > But they jump over it too.
             wait 3
             goto creek
         * Run around the log.
             > You try to run around the log, but the ground is wet and muddy.
             wait 3
+            art figure_close
             > You slip and fall. Within moments the figure stands over you.
             wait 3
             > Suddenly, they raise their staff and swing at your head, making contact.
@@ -276,6 +293,7 @@ scene log
             goto too_slow
 
 scene creek
+    art creek
     mood creek
     > You keep running and come upon a creek, darkened by night sky.
     wait 3
@@ -293,6 +311,7 @@ scene creek
             wait 3
             art figure_at_creek
             wait 3
+            art woods
             > You lose sight of them.
             > And you suddenly realize you are lost among the trees.
             goto woods
@@ -307,6 +326,7 @@ scene creek
             die 1
         * Stop and allow the shadowy figure to reach you.
             > You stop at the creek, unsure of its misty waters.
+            art figure_close
             > And the figure is soon upon you.
             wait 3
             > Suddenly, they raise their staff and swing at your head, making contact.
@@ -316,6 +336,7 @@ scene creek
 
 scene wake_in_cabin
     wait 3
+    art blackout
     > You fall unconscious.
     fadeout 3
     wait 5
@@ -325,6 +346,7 @@ scene too_slow
     > Your indecisiveness has allowed them to reach you.
     wait 3
     > There is no running away now.
+    art figure_close
     > They are upon you.
     wait 3
     > Suddenly, they raise their staff and swing at your head, making contact.

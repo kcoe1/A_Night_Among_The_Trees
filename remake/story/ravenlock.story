@@ -33,7 +33,7 @@ scene outside_ravenlock_house
 scene ops_message_two
     > This is what it reads:
     wait 3
-    page report
+    page report as report_2002
     art letterhead
     > 05/14/2002
     > Containment of X443F1 has been breached.
@@ -49,8 +49,10 @@ scene ops_message_two
     read Press enter when you're done reading.
 
 scene front_door
+    art door_rules
     > You reach the front door. There is something posted on the door.
     wait 3
+    page rules as rules
     > RULES FOR VISITING MS. RAVENLOCK
     > 1. Never look Ms. Ravenlock in the eyes.
     > 2. Always bring Ms. Ravenlock a gift. Nightshade flowers are her favorite.
@@ -81,6 +83,7 @@ scene front_door
                 > What would you like to do?
                 choose I would like to...
                     * Go inside.
+                        art door_rules
                         > You try the door, but it seems to be locked.
                         wait 3
                         > You decide to head back to the road, and soon you're back.
@@ -97,6 +100,7 @@ scene front_door
             goto back_to_the_road
 
 scene ms_ravenlock_at_door
+    art ms_ravenlock
     > A short woman stands in the doorway.
     wait 3
     > She has short, curly black hair, large yet thin foggy glasses hiding her eyes, and is wearing a black robe.
@@ -143,6 +147,7 @@ scene no_gift
     goto stabbed_on_porch
 
 scene stabbed_on_porch
+    art dagger
     mood blood
     > Before you know it, Ms. Ravenlock has revealed a dagger from inside her robe!
     wait 3
@@ -154,12 +159,14 @@ scene stabbed_on_porch
 
 scene main_hallway
     music ravenlock loop
+    art hallway
     > You follow Ms. Ravenlock into the main hallway of her home.
     wait 3
     > There are old paintings of her lining the walls, covered in dust and spider webs and lit by sparse candlelight.
     wait 5
     > The floor is carpeted yet still creaks under you with every step.
     wait 3
+    art ms_ravenlock
     > Ms. Ravenlock turns to you.
     wait 3
     > "Tell me, do you live here in these woods?"
@@ -192,6 +199,7 @@ scene main_hallway
                     wait 3
                     > "Oh you must be so tired and hungry dear. Please, follow me to my study."
                     wait 3
+                    art hallway
                     > Ms. Ravenlock leads you into one of the other rooms.
                     wait 3
                     goto study
@@ -209,6 +217,7 @@ scene main_hallway
             goto say_nothing
 
 scene study
+    art study
     > Ms. Ravenlock's study is also dimly lit with candlelight.
     > Worn drapes hang over the windows, and the gaudy wallpaper peels at every seam.
     > A large armchair sits in one of the corners, and a rocking chair in the other.
@@ -250,6 +259,7 @@ scene study
 scene tea_time
     > "Oh please sit down and enjoy some biscuits. I've made you my favorite."
     wait 3
+    art tea
     > You sit down in one of the chairs and Ms. Ravenlock gives you a biscuit and some tea.
     wait 3
     > Ms. Ravenlock sits down in the other chair.
@@ -277,13 +287,16 @@ scene tea_time
             goto ravenlock_yawns
 
 scene reading_hour
+    backdrop study
     > What would you like to do?
     choose I would like to...
         * Fetch the book.
+            art hallway
             > You head out into the main hallway and soon find the staircase.
             wait 3
             > After heading up the steps, you enter the first door on the right.
             wait 3
+            art bedroom
             > The room is a large bedroom. A bed sits against the back wall and a large dresser stands next to it.
             > All around the room are faded photos and various trinkets.
             wait 6
@@ -291,11 +304,13 @@ scene reading_hour
             wait 3
             > It's titled, "Bury Him Darkly".
             wait 3
+            art ms_ravenlock
             > You turn around to head back to the study, but see Ms. Ravenlock standing in the doorway.
             wait 5
             > "I regret asking you to fetch my book, dear. But entering upon my room is unforgivable."
             wait 5
             mood blood
+            art dagger
             > Before you know it, Ms. Ravenlock has revealed a dagger from inside her robe!
             wait 3
             > Ms. Ravenlock stabs you right in the heart with frightening speed.
@@ -314,21 +329,25 @@ scene reading_hour
             goto reading_hour
 
 scene see_you_out
+    art hallway
     > Ms. Ravenlock guides you back into the hallway and to the front door.
     wait 3
     > "Thank you for coming to visit me dear. I have something to give you before you go."
     wait 3
     > Ms. Ravenlock leans down to grab something from a bin next to the door.
     wait 3
+    art glasses
     > But in doing so her glasses slip off and fall to the floor!
     wait 3
     > Do you look her in the eyes?
     choose I would like to...
         * Yes.
+            art ms_ravenlock
             > You look straight at her in the eyes.
             wait 3
             > They are pale and foggy, and stare back at you.
             wait 3
+            art dagger
             > Ms. Ravenlock screams out and stabs you straight in the heart!
             wait 3
             > She twists the blade lodged in your chest as blood spills onto the floor.
@@ -345,6 +364,7 @@ scene see_you_out
         * No.
             > You avert your gaze until Ms. Ravenlock puts her glasses back on.
             wait 3
+            art small_key
             > Ms. Ravenlock opens the front door for you and presents a small key.
             wait 3
             > "Please, dear, take this. I found it in the woods, and I'm afraid I have no use for it."
@@ -375,9 +395,12 @@ scene ravenlocks_gift
 
 scene candle_blown_out
     mood blood
+    art candle
     > Ms. Ravenlock grabs the only nearby candle and blows it out.
+    art candle_out
     > You are now in the darkness.
     wait 6
+    art dagger
     > Before you can consider your next move, you feel a sharp stab in your chest.
     wait 3
     > You fall to the ground, feeling your shirt soaked in blood.
@@ -385,6 +408,7 @@ scene candle_blown_out
     die 18
 
 scene stabbed_in_study
+    art dagger
     wait 3
     mood blood
     > Before you know it, Ms. Ravenlock has revealed a dagger from inside her robe!

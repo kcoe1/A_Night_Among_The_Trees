@@ -327,10 +327,20 @@ Maggie's notebook entries 1, 2 and 6 were left exactly as written, misspellings 
 - Some scenes now show one of your drawings where a leftover one used to stay up: the chase to the creek,
   the later parts of the tree chase, and the sunrise at the bus stop.
 
+## Remake 2
+
+- 75 new drawings, so the picture follows the story. The road drawing at the bus stop is replaced by a real bus stop, dark or lit.
+- Save and load, with six slots.
+- A Documents screen with all 26 papers. Ones not found yet are blank.
+- The manager's door has a keypad.
+- Pauses are at least long enough to read the text (about 230 words a minute), and long pauses on short lines are trimmed. Chase timers start after a moment to read, up to 4 seconds.
+- Ms. Ravenlock's rules, the map sketch, the girl's drawing and the message on the lab floor open as papers.
+- What you're carrying is hidden on the title screen and after dying.
+
 ## New text
 
 - Six more reflections on the bus (slop, factory manager, Ms. Ravenlock's gift, dog, diamond, "strangely familiar").
 - The player writes their own notebook entries about the endings they have reached. Most start as a clue and change once the player has worked that challenge out.
 - Ending 20 has a name: True Ending.
 
-All of it is approved. The journal entries are listed in [TEXT_TO_REVIEW.md](TEXT_TO_REVIEW.md).
+All of it is approved except the new labels in Remake 2. The journal entries are listed in [TEXT_TO_REVIEW.md](TEXT_TO_REVIEW.md).

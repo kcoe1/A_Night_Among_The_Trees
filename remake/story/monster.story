@@ -70,12 +70,14 @@ scene monster_appears
     goto chase_1
 
 scene chase_1
+    art tree_ahead
     > You look ahead and see you are running straight at a tree.
     > Do you veer left or right?
     choose I veer... within 4
         timeout
             > You take too long deciding and slam straight into the tree.
             wait 3
+            art stomp
             > The moving tree catches up and stomps on you, instantly killing you.
             wait 3
             die 13
@@ -84,6 +86,7 @@ scene chase_1
             wait 3
             > But the moving tree naturally leans left and gains on you.
             wait 2
+            art stomp
             > The moving tree slams its body down on you, instantly killing you.
             wait 3
             die 13
@@ -98,6 +101,7 @@ scene chase_1
         otherwise
             > You slam straight into the tree.
             wait 3
+            art stomp
             > The moving tree catches up and stomps on you, instantly killing you.
             wait 3
             die 13
@@ -133,12 +137,14 @@ scene chase_2
             > As you run you hit an exceptionally slippery mud puddle and fall face first.
             wait 3
             > Before you can get up the moving tree is upon you.
+            art stomp
             > It slams its body down, instantly killing you.
             wait 3
             die 13
         otherwise
             > You take too long to decide and accidentally slam into a tree.
             wait 3
+            art stomp
             > The moving tree catches up and stomps on you, instantly killing you.
             wait 3
             die 13
@@ -151,6 +157,7 @@ scene chase_3
         > You'd basically need a magical compass to do that.
         wait 6
         > You keep running, but the moving tree inevitably catches up to you.
+        art stomp
         > And with one big stomp, it ends your life.
         wait 5
         die 13
@@ -164,6 +171,7 @@ scene chase_3
         > But you haven't made any friends tonight...
         wait 3
         > The moving tree is right behind you.
+        art stomp
         > And with one stomp it crushes you, ending your life.
         wait 4
         die 13
@@ -187,7 +195,7 @@ scene chase_3
         goto chase_4
 
 scene chase_4
-    backdrop run
+    art cliff
     > You look ahead and see a steep cliffside stretching out in front of you.
     wait 3
     > It's about 11 feet high.
@@ -217,9 +225,11 @@ scene chase_4
                 > You'd surely need some sort of climbing tool to scale this cliff.
                 wait 3
             else
+                art stomp
                 > The moving tree catches up to and stomps on you, killing you instantly.
                 wait 3
                 die 13
+            art stomp
             > The moving tree catches up to and stomps on you, killing you instantly.
             wait 3
             die 13
@@ -254,6 +264,7 @@ scene chase_5
     > It seems the tree will reach you within a matter of seconds.
     wait 3
     if marked electricity
+        art bus_stop_lit
         > However, on the horizon, you see the bus stop lit under the streetlamp!
         wait 3
         fadeout 3
@@ -267,6 +278,7 @@ scene chase_5
         wait 3
         goto victory
     else
+        art bus_stop
         > However, you finally can see the bus stop!
         wait 3
         > You reach the bus stop, completely out of breath and collapse on the bench.
@@ -277,6 +289,7 @@ scene chase_5
         > To your horror, when you open your eyes, the moving tree's foot is directly above you.
         wait 3
         > With nothing to deter it from the bus stop, it seems it has no trouble stomping you here.
+        art stomp
         > And with one plant of its foot, it squishes you, killing you instantly.
         wait 5
         die 13
@@ -289,7 +302,7 @@ scene victory
     > And when you open them again...
     wait 3
     mood dawn
-    backdrop road
+    art sunrise
     music sunrise loop
     > You see the sun coming up.
     wait 3
@@ -343,6 +356,7 @@ scene victory
 scene caught_by_tree
     > You take too long deciding and the moving tree catches up to you.
     wait 3
+    art stomp
     > It raises its foot and stomps on you, instantly killing you.
     wait 3
     die 13

@@ -17,7 +17,7 @@ import pygame                                       # noqa: E402
 from trees import engine, look                       # noqa: E402
 from trees.engine import Ask, Choose, Game           # noqa: E402
 from trees.pages import PaperPage                   # noqa: E402
-from trees.story import Step, load_story                  # noqa: E402
+from trees.story import Step, load_story, parse_page                  # noqa: E402
 
 STORY = load_story(ROOT)
 TYPED = ["1849562", "306", "094", "007", "", "finale", "i want to come back", "hello"]
@@ -65,7 +65,7 @@ class StoryTest(unittest.TestCase):
             if step.kind == "mood":
                 self.assertIn(step.value, look.LIGHTS, f"in scene {scene.name}")
             if step.kind == "page":
-                self.assertIn(step.value.split()[0], look.PAGES, f"in scene {scene.name}")
+                self.assertIn(parse_page(step.value)[0], look.PAGES, f"in scene {scene.name}")
             if step.kind == "music":
                 track = ROOT / "assets" / "audio" / f"{step.value.split()[0]}.ogg"
                 self.assertGreater(track.stat().st_size, 5000, track.name)
@@ -96,7 +96,7 @@ class JournalTest(unittest.TestCase):
                     page.write(ending.title, heading=True)
                     page.write(ending.entry)
                     page.write("")
-                page._picture(scale)
+                page.picture(scale)
                 rows = iter(written)
                 for ending in endings:
                     title = body = ""

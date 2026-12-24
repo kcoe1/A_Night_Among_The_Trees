@@ -1,5 +1,8 @@
 """The game window: shows what the engine says and passes answers back."""
 
+import copy
+import time
+
 import pygame
 
 from . import TITLE, look, progress
@@ -8,15 +11,24 @@ from .audio import Audio
 from .engine import Game
 from .light import Light
 from .pages import PaperPage
-from .panels import ArtPanel, ChoicePanel, SidePanel, StoryPanel
+from .panels import ArtPanel, ChoicePanel, SidePanel, StoryPanel, draw_controls
 from .paths import RESOURCES
+from .popups import Documents, GameMenu, Keypad, SlotMenu
 from .story import load_story
 
 DESIGN_SIZE = (1280, 800)
+SLOTS = 6
 TAPE_SPEED = 15             # video frames per second
 QUICK = 0.2                 # how much of a pause is left when rereading
 FULL_PAUSES = {"monster", "finale", "credits"}  # never hurried
+MENU_PLACES = {"title", "credits"}      # no side panel here
 CLICK_GUARD = 0.25          # stops a click meant to skip from picking a choice
+WORDS_A_SECOND = 3.8        # a comfortable reading speed, about 230 words a minute
+LONGEST_HEAD_START = 4      # seconds to read before a chase timer starts
+
+
+def reading_time(words):
+    return .7 + words / WORDS_A_SECOND
 
 
 class App:
@@ -29,30 +41,41 @@ class App:
         self.full_screen = False
 
         saved = progress.load()
-        self.game = Game(load_story(RESOURCES))
-        self.game.restore(saved.get("game", {}))
+        self.story = load_story(RESOURCES)
         self.seen = set(saved.get("seen", []))
         self.quick = saved.get("quick", True)
         self.audio = Audio(saved.get("muted", False))
+        slots = saved.get("slots", [])[:SLOTS]
+        self.slots = slots + [None] * (SLOTS - len(slots))
 
-        self.art = ArtPanel(self.game.story.art)
+        self.art = ArtPanel(self.story.art)
         self.text = StoryPanel()
-        self.side = SidePanel(self.game.story.endings)
-        self.place = "title"
-        self.now = 0.0
-        self.page = None            # a sheet of paper held up in front
+        self.side = SidePanel(self.story.endings)
+        self.controls = {}
         self.light = Light(look.PLACES["title"])
-        self.mood = None
+        self.now = 0.0
+        self.running = True
+        self.popups = []            # menus open in front of the story, newest last
+        self.begin(saved.get("game", {}))
 
-        self.waiting = None         # the event we are waiting on
-        self.until = 0.0
-        self.wait_started = 0.0
+    def begin(self, saved, night=None):
+        """Starts at the title screen, or in the middle of a saved night."""
+        self.game = Game(self.story)
+        self.game.restore(copy.deepcopy(saved))
+        self.game.saves = sum(slot is not None for slot in self.slots)
+        self.place, self.mood = "title", None
+        self.page = self.keypad = None      # what the story itself is holding up
+        self.waiting = None                 # the event we are waiting on
+        self.until = self.wait_started = 0.0
         self.menu = None
         self.typed = ""
-        self.tape = []
-        self.reread = False         # were the latest lines all seen before?
-        self.script = self.game.play()
-        self.running = True
+        self.tape, self.art.frame = [], None
+        self.paragraph_over = True
+        self.reread = False                 # were the latest lines all seen before?
+        self.unread = 0                     # words shown since the last pause
+        self.text.clear()
+        pygame.key.set_repeat()
+        self.script = self.game.play_from(night) if night else self.game.play()
         self.advance()
 
     # --- following the story ---
@@ -82,13 +105,12 @@ class App:
             self.paragraph_over = False
         self.reread = self.reread and event.text in self.seen
         self.seen.add(event.text)
+        self.unread += len(event.text.split())
         self.text.say(event.text)
-
-    paragraph_over = True
 
     def on_art(self, event):
         if self.page:
-            self.page.draw_on(self.game.story.art[event.name])
+            self.page.draw_on(self.story.art[event.name])
             return
         self.art.show(event.name, self.now)
 
@@ -116,6 +138,10 @@ class App:
 
     def on_wait(self, event):
         seconds = event.seconds
+        if self.unread:
+            # never less time than it takes to read, and no long wait on a short line
+            needed = reading_time(self.unread)
+            seconds = max(needed, min(seconds, max(5, needed * 1.8)))
         if self.quick and self.reread and self.place not in FULL_PAUSES:
             seconds *= QUICK
         self.start_waiting(event, seconds)
@@ -124,6 +150,7 @@ class App:
         self.waiting, self.wait_started = event, self.now
         self.until = self.now + seconds
         self.paragraph_over = True
+        self.unread = 0
 
     def on_video(self, event):
         folder = RESOURCES / "assets" / "video"
@@ -134,20 +161,31 @@ class App:
         prompt = event.prompt.replace("Press enter", "Press space")
         if self.page:
             self.page.prompt = prompt
-            self.start_waiting(event)
-            return
-        self.menu = ChoicePanel(prompt, ["Continue"], None, False, self.now)
+        else:
+            self.menu = ChoicePanel(prompt, ["Continue"], None, False, self.now)
         self.start_waiting(event)
 
     def on_choose(self, event):
-        self.menu = ChoicePanel(event.prompt, event.options, event.seconds, event.grid, self.now)
+        head_start = 0
+        if event.seconds:
+            words = self.unread + sum(len(option.split()) for option in event.options)
+            head_start = min(LONGEST_HEAD_START, reading_time(words))
+        self.menu = ChoicePanel(event.prompt, event.options, event.seconds, event.grid,
+                                self.now + head_start)
         self.start_waiting(event)
         self.save()
 
     def on_ask(self, event):
-        self.typed = ""
         self.start_waiting(event)
-        pygame.key.set_repeat(400, 35)
+        if event.codes:
+            self.keypad = Keypad(self.now, event.prompt, event.codes)
+        else:
+            self.typed = ""
+            pygame.key.set_repeat(400, 35)
+
+    def on_open(self, event):
+        self.start_waiting(event)
+        self.open_popup(event.screen)
 
     def answer(self, number):
         event = self.waiting
@@ -161,10 +199,12 @@ class App:
         self.advance(number)
 
     def turn_page(self, step=1):
-        if self.page.turn(step) or step < 0:
-            return
+        if not self.page.turn(step) and step > 0:
+            self.page.close(self.now)
+
+    def put_page_away(self):
         page, self.page = self.page, None
-        if not page.bound:  # a loose paper may not turn up again, so keep its words
+        if not page.bound:  # keep a loose paper's words where they can be scrolled back to
             for line in page.lines:
                 if isinstance(line, str):
                     self.text.say(line)
@@ -175,43 +215,85 @@ class App:
         self.text.chose(self.typed or "...")
         self.advance(self.typed)
 
+    # --- saving ---
+
     def save(self):
-        progress.save({"game": self.game.export(), "seen": sorted(self.seen),
-                       "quick": self.quick, "muted": self.audio.muted})
+        progress.save({"game": self.game.export(), "seen": sorted(self.seen), "quick": self.quick,
+                       "muted": self.audio.muted, "slots": self.slots})
 
-    # --- the player ---
+    def can_save(self):
+        return self.game.export()["night"] is not None and self.place not in events.OUTSIDE_PLACES
 
-    def handle(self, event):
-        if event.type == pygame.QUIT:
-            self.running = False
-        elif event.type == pygame.MOUSEWHEEL:
-            self.text.scroll_by(event.y * 48 * self.scale)
-        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            self.click(event.pos)
-        elif event.type == pygame.KEYDOWN:
-            self.key(event)
+    def save_slot(self, n):
+        night = copy.deepcopy(self.game.checkpoint)
+        self.slots[n] = {"night": night, "when": time.time(), "place": self.place}
+        self.game.saves = sum(slot is not None for slot in self.slots)
+        self.save()
 
-    def click(self, position):
-        if self.page:
-            if self.now - self.page.opened > PaperPage.RISE:
-                self.turn_page(-1 if position[0] < self.screen.get_width() * .3 else 1)
-            return
-        for name, box in self.side.controls.items():
-            if box.collidepoint(position):
-                self.control(name)
-                return
-        if self.menu:
-            picked = self.menu.at(position)
-            if picked is not None and self.now - self.menu.appeared > CLICK_GUARD:
-                self.answer(picked)
+    def load_slot(self, n):
+        saved = self.game.export()
+        self.audio.stop()
+        self.begin(saved, copy.deepcopy(self.slots[n]["night"]))
+
+    # --- menus ---
+
+    def open_popup(self, name):
+        colour = look.PLACES[self.place][1]
+        if name == "menu":
+            popup = GameMenu(self.now, colour, self)
+        elif name == "documents":
+            popup = Documents(self.now, colour, self.game, self.open_document)
         else:
-            self.skip()
+            popup = SlotMenu(self.now, colour, self, saving=name == "save")
+        self.popups.append(popup)
+
+    def open_document(self, document):
+        paper = PaperPage(document.style, document.torn, self.now)
+        paper.prompt = "Press space when you're done reading."
+        for event in self.game.read_document(document):
+            if isinstance(event, events.Art):
+                paper.draw_on(self.story.art[event.name])
+            else:
+                paper.write(event.text, event.heading)
+        return paper
+
+    def picked(self, popup, name):
+        """The player picked something in a menu."""
+        if name is None:
+            return
+        if name == "back":
+            popup.close(self.now)
+        elif isinstance(popup, Documents):
+            self.popups.append(self.open_document(self.story.documents[name]))
+        elif isinstance(popup, SlotMenu):
+            if not popup.pick(name):
+                return
+            if popup.saving:
+                self.save_slot(name)
+                popup.armed, popup.note = None, "Saved."
+            else:
+                for each in self.popups:
+                    each.close(self.now)
+                self.load_slot(name)
+        elif name in ("save", "load", "documents"):
+            self.open_popup(name)
+        elif name == "title":
+            popup.close(self.now)
+            self.save()
+            self.audio.stop()
+            self.begin(self.game.export())
+        elif name == "quit":
+            self.running = False
+        else:
+            self.control(name)
 
     def control(self, name):
         if name == "mute":
             self.audio.toggle_mute()
         elif name == "quick":
             self.quick = not self.quick
+        elif name in ("menu", "documents"):
+            self.open_popup(name)
         else:
             self.full_screen = not self.full_screen
             if self.full_screen:
@@ -219,11 +301,85 @@ class App:
             else:
                 self.screen = pygame.display.set_mode(DESIGN_SIZE, pygame.RESIZABLE)
 
+    # --- the player ---
+
+    def handle(self, event):
+        if event.type == pygame.QUIT:
+            self.running = False
+        elif event.type == pygame.KEYDOWN and event.key == pygame.K_F11:
+            self.control("full")
+        elif self.popups:
+            self.handle_popup(event)
+        elif event.type == pygame.MOUSEWHEEL:
+            self.text.scroll_by(event.y * 48 * self.scale)
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            self.click(event.pos)
+        elif event.type == pygame.KEYDOWN:
+            self.key(event)
+
+    def handle_popup(self, event):
+        popup = self.popups[-1]
+        if not popup.ready(self.now):
+            return
+        if isinstance(popup, PaperPage):
+            step = self.page_step(event)
+            if step and not popup.turn(step) and step > 0:
+                popup.close(self.now)
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if popup.box.collidepoint(event.pos):
+                self.picked(popup, popup.click(event.pos))
+            else:
+                popup.close(self.now)
+        elif event.type == pygame.KEYDOWN:
+            self.picked(popup, popup.key(event))
+
+    def page_step(self, event):
+        """Which way a click or key turns a page: 1, -1 or 0."""
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            return -1 if event.pos[0] < self.screen.get_width() * .3 else 1
+        if event.type == pygame.KEYDOWN:
+            if event.key in (pygame.K_SPACE, pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_RIGHT,
+                             pygame.K_ESCAPE):
+                return 1
+            if event.key == pygame.K_LEFT:
+                return -1
+        return 0
+
+    def hold_up(self, event):
+        """Passes a click or key to the paper or keypad the story is holding up."""
+        if self.page:
+            step = self.page_step(event)
+            if step and isinstance(self.waiting, events.Read) and self.page.ready(self.now):
+                self.turn_page(step)
+            return True
+        if self.keypad:
+            if self.keypad.ready(self.now):
+                if event.type == pygame.KEYDOWN:
+                    self.keypad.key(event)
+                else:
+                    self.keypad.click(event.pos)
+            return True
+        return False
+
+    def click(self, position):
+        if self.hold_up(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=position)):
+            return
+        for name, box in self.controls.items():
+            if box.collidepoint(position):
+                self.control(name)
+                return
+        if self.menu:
+            picked = self.menu.at(position)
+            if picked is not None and self.now - self.wait_started > CLICK_GUARD:
+                self.answer(picked)
+        else:
+            self.skip()
+
     def key(self, event):
-        if event.key == pygame.K_F11:
-            self.control("full")
-        elif event.key == pygame.K_ESCAPE and self.full_screen:
-            self.control("full")
+        if self.hold_up(event):
+            return
+        if event.key == pygame.K_ESCAPE:
+            self.control("menu")
         elif event.key in (pygame.K_PAGEUP, pygame.K_PAGEDOWN):
             self.text.scroll_by((1 if event.key == pygame.K_PAGEUP else -1) * 240 * self.scale)
         elif isinstance(self.waiting, events.Ask):
@@ -233,15 +389,8 @@ class App:
                 self.typed = self.typed[:-1]
             elif event.unicode.isprintable() and len(self.typed) < 60:
                 self.typed += event.unicode
-        elif self.page:
-            if event.key in (pygame.K_SPACE, pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_RIGHT):
-                self.turn_page()
-            elif event.key == pygame.K_LEFT:
-                self.turn_page(-1)
-        elif event.key == pygame.K_m:
-            self.control("mute")
-        elif event.key == pygame.K_q:
-            self.control("quick")
+        elif event.key in (pygame.K_m, pygame.K_q, pygame.K_d):
+            self.control({pygame.K_m: "mute", pygame.K_q: "quick", pygame.K_d: "documents"}[event.key])
         elif self.menu:
             self.menu_key(event)
         elif event.key in (pygame.K_SPACE, pygame.K_RETURN, pygame.K_KP_ENTER):
@@ -271,9 +420,32 @@ class App:
 
     # --- every frame ---
 
+    def pass_time(self, seconds):
+        self.now += seconds
+        if self.popups:         # the story stands still behind a menu
+            self.until += seconds
+            self.wait_started += seconds
+            if self.menu:
+                self.menu.appeared += seconds
+
     def update(self):
+        if self.popups:
+            self.popups = [popup for popup in self.popups if not popup.gone(self.now)]
+            if self.popups:
+                return
         event = self.waiting
-        if isinstance(event, events.Video):
+        if isinstance(event, events.Open):
+            self.advance()
+        elif self.page and self.page.gone(self.now):
+            self.put_page_away()
+        elif self.keypad:
+            if self.keypad.done(self.now):
+                self.keypad.close(self.now)
+            if self.keypad.gone(self.now):
+                typed, self.keypad = self.keypad.typed, None
+                self.text.chose(typed or "...")
+                self.advance(typed)
+        elif isinstance(event, events.Video):
             frame = int((self.now - self.wait_started) * TAPE_SPEED)
             if self.now >= self.until or frame >= len(self.tape):
                 self.art.frame = None
@@ -292,36 +464,52 @@ class App:
         self.light.shift(look.PLACES[self.place] if self.mood is None else look.LIGHTS[self.mood],
                          self.now)
         background, panel, ink = self.light.layers((width, height), self.now)
-        mouse = pygame.mouse.get_pos()
+        covered = self.popups or self.page or self.keypad
+        mouse = (-1, -1) if covered else pygame.mouse.get_pos()
         self.screen.blit(background, (0, 0))
         edge = round(18 * scale)
         side_width = round(262 * scale)
         side = pygame.Rect(width - side_width - edge, edge, side_width, height - 2 * edge)
-        main = pygame.Rect(edge, edge, side.x - 2 * edge, height - 2 * edge)
+        alone = self.place in MENU_PLACES
+        main = pygame.Rect(edge, edge, (width if alone else side.x) - 2 * edge, height - 2 * edge)
 
         art = pygame.Rect(main.x, main.y, main.w, round(main.h * .46))
         self.screen.blit(panel, art, art)
         self.art.draw(self.screen, art.inflate(-edge * 2, -edge), ink, self.now)
-        self.screen.blit(panel, side, side)
-        self.side.draw(self.screen, side.inflate(-edge * 2, -edge * 2), scale, mouse,
-                       self.game.state, self.audio.muted, self.quick)
+        rows = [("menu", "Esc", "Menu"), ("documents", "D", "Documents"),
+                ("mute", "M", "Sound: off" if self.audio.muted else "Sound: on")]
+        if alone:
+            step = round(142 * scale)
+            places = [pygame.Rect(main.right - step * (len(rows) - n) + round(20 * scale),
+                                  main.bottom - round(27 * scale), step, round(25 * scale))
+                      for n in range(len(rows))]
+            self.controls = draw_controls(self.screen, places, rows, scale, mouse)
+            main.h -= round(34 * scale)
+        else:
+            self.screen.blit(panel, side, side)
+            self.side.draw(self.screen, side.inflate(-edge * 2, -edge * 2), scale, mouse,
+                           self.game.state, rows, items_shown=self.place != "endings")
+            self.controls = self.side.controls
 
         story = pygame.Rect(main.x + edge, art.bottom + round(14 * scale), main.w - 2 * edge, 0)
+        typing = isinstance(self.waiting, events.Ask) and not self.keypad
         if self.menu:
             menu_height = self.menu.height(story.w, scale)
         else:
-            menu_height = round((56 if isinstance(self.waiting, events.Ask) else 14) * scale)
+            menu_height = round((56 if typing else 14) * scale)
         story.h = main.bottom - menu_height - round(10 * scale) - story.y
         self.text.draw(self.screen, story, scale)
         below = pygame.Rect(story.x, main.bottom - menu_height, story.w, menu_height)
         if self.menu:
             self.menu.draw(self.screen, below, scale, self.now, mouse, self.game.state.endings)
-        elif isinstance(self.waiting, events.Ask):
+        elif typing:
             self.draw_typing(below, scale)
         else:
             self.draw_pause(below, scale)
-        if self.page:
-            self.page.draw(self.screen, scale, self.now)
+        pointer = pygame.mouse.get_pos()
+        for popup in [self.page, self.keypad, *self.popups]:
+            if popup:
+                popup.draw(self.screen, scale, self.now, pointer)
         pygame.display.flip()
 
     def draw_typing(self, box, scale):
@@ -346,8 +534,7 @@ class App:
 
     def run(self):
         while self.running:
-            passed = min(self.clock.tick(60) / 1000, .25)
-            self.now += passed
+            self.pass_time(min(self.clock.tick(60) / 1000, .25))
             for event in pygame.event.get():
                 self.handle(event)
             self.update()

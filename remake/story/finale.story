@@ -94,6 +94,7 @@ scene ready
     > You and Margaret head into the woods to prepare.
     wait 5
     music rain loop
+    art woods_campfire
     > You arrive at the campfire. Margaret turns to face you.
     wait 3
     > "Ok, we'll wait here for it."
@@ -103,6 +104,7 @@ scene ready
     > "It shouldn't be long..."
     wait 3
     music chopping loop
+    art margaret_chopping
     > Margaret heads over to a large, healthy tree and swings at it with her axe.
     wait 3
     > The clouds intensify overhead, growing darker with each swing of Margaret's axe.
@@ -137,6 +139,7 @@ scene plasma_fight
     wait 3
     > Running up to the tree, you take out your plasma gun and aim.
     wait 3
+    art plasma_gun
     > As you turn it on, a screen labeled 'ENERGY BAR' lights up.
     > You yell out to Margaret that it's not charged up.
     wait 3
@@ -167,17 +170,20 @@ scene forgone_fight
     wait 3
     > Margaret tosses it at you, but just at that moment you slip and fall!
     wait 3
+    art hatchet
     > The blade of the axe lands straight down on your neck, instantly killing you.
     wait 2
     die 19
 
 scene chase_with_margaret_1
+    art tree_ahead
     > You look ahead and see you and Margaret are running straight at a tree.
     > Do you veer left or right?
     choose I veer... within 4
         timeout
             > You take too long deciding and slam straight into the tree with Margaret.
             wait 3
+            art stomp
             > The moving tree catches up and stomps down, instantly killing both of you.
             wait 3
             die 13
@@ -186,6 +192,7 @@ scene chase_with_margaret_1
             wait 3
             > But the moving tree naturally leans left and gains on you and Margaret.
             wait 2
+            art stomp
             > The moving tree slams its body down, instantly killing both of you.
             wait 3
             die 13
@@ -200,6 +207,7 @@ scene chase_with_margaret_1
         otherwise
             > You and Margaret slam straight into the tree.
             wait 3
+            art stomp
             > The moving tree catches up and stomps down, instantly killing both of you.
             wait 3
             die 13
@@ -218,6 +226,7 @@ scene chase_with_margaret_2
         timeout
             > You take too long deciding and the moving tree catches up to you and Margaret.
             wait 3
+            art stomp
             > It raises its foot and stomps on you, instantly killing both of you.
             wait 3
             die 13
@@ -241,12 +250,14 @@ scene chase_with_margaret_2
             > As you run you hit an exceptionally slippery mud puddle and you both fall face first.
             wait 3
             > Before either of you can get up the moving tree is upon you.
+            art stomp
             > It slams its body down, instantly killing both of you.
             wait 3
             die 13
         otherwise
             > You and Margaret take too long to decide and accidentally slam into a tree.
             wait 3
+            art stomp
             > The moving tree catches up and stomps down, instantly killing both of you.
             wait 3
             die 13
@@ -278,7 +289,7 @@ scene chase_with_margaret_3
     goto chase_with_margaret_4
 
 scene chase_with_margaret_4
-    backdrop run
+    art cliff
     > You look ahead and see a steep cliffside stretching out in front of you and Margaret.
     wait 3
     > It's about 11 feet high.
@@ -288,6 +299,7 @@ scene chase_with_margaret_4
         timeout
             > You take too long deciding and the moving tree catches up to you and Margaret.
             wait 3
+            art stomp
             > It raises its foot and stomps down, instantly killing both of you.
             wait 3
             die 13
@@ -295,6 +307,7 @@ scene chase_with_margaret_4
             > You try to find a rock, or a branch, or anything to climb it.
             > But it's to no avail.
             wait 3
+            art stomp
             > The moving tree catches up to and stomps on you, killing both of you instantly.
             wait 3
             die 13
@@ -321,6 +334,7 @@ scene chase_with_margaret_4
 
 scene fire_plasma_gun
     mood plasma
+    art plasma_gun
     > You check the plasma gun.
     wait 3
     > Lit up by LED's it reads, 'FULLY CHARGED'.
@@ -331,6 +345,7 @@ scene fire_plasma_gun
     wait 3
     if remembers plasma good
         solve 19
+        art plasma_beam
         > You pull the trigger.
         wait 3
         > The tree rears back and falls to the ground the moment the plasma makes contact with it.
@@ -349,6 +364,7 @@ scene fire_plasma_gun
         wait 3
         goto final_choice
     else
+        art plasma_beam
         > You pull the trigger.
         wait 3
         > No matter how much you spray, it has no effect.
@@ -358,6 +374,7 @@ scene fire_plasma_gun
         > However, you and Margaret stalled too long.
         > The tree is already nearly over the cliff.
         wait 3
+        art stomp
         > And with one motion, it pulls itself up and slams down on you and Margaret.
         wait 3
         die 13
@@ -407,12 +424,16 @@ scene keep_going
             goto keep_going
 
 scene for_now
-    backdrop road
+    if marked electricity
+        art bus_stop_lit
+    else
+        art bus_stop
     > Exhausted, you and Margaret return to the bus stop.
     wait 3
     music coastal_drive loop
     wait 6
     mood dawn
+    art sunrise
     > You see the sun coming up.
     wait 3
     > You take in the sunlight, feeling the cold air of the night drift away.

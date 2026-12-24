@@ -98,16 +98,19 @@ scene alone_in_the_cabin
     > What would you like to do?
     choose I would like to...
         * Try to escape through the door.
+            art cabin_door
             > You try to open the door, but it's locked.
             wait 3
             goto alone_in_the_cabin
         * Try to escape through the window.
+            art cabin_window
             > You go over to the window. It is old and rusted.
             > You try to get it open, but it's stuck.
             wait 3
             > What would you like to do?
             choose I would like to...
                 * Try to force it open.
+                    art cabin_window_open
                     > You manage to force the window open, slamming up with a thud.
                     wait 3
                     > You can hear the mysterious figure heading for the room.
@@ -115,8 +118,10 @@ scene alone_in_the_cabin
                     solve 2
                     solve 5
                     > You quickly launch yourself out of the cabin, running as fast as you can.
+                    art figure_in_doorway
                     > You look back and see the figure standing in the doorway of the cabin, But they're not chasing you.
                     wait 3
+                    art woods
                     > After a few minutes you feel safe, and finally take a breath.
                     > But you soon realize you're lost in the woods.
                     goto woods
@@ -137,12 +142,14 @@ scene alone_in_the_cabin
                     > You continue to wait for the figure to return for a bit longer.
                     wait 10
                     > The door swings back open, and the figure walks back into the room.
+                    art cabin
                     > They sit back down in front of you.
                     goto figure_part_two
                 otherwise
                     > You mull over your options, but before you can think for too long, The figure steps back into the room, and sits down in front of you.
                     goto figure_part_two
         * Try the door to the other room.
+            art cabin_door
             > You approach the door leading to the other room and try the knob.
             wait 3
             > The door easily swings open.
@@ -175,6 +182,7 @@ scene equipment_paths
         goto equipment_no_whistle
 
 scene equipment
+    art equipment
     > You notice an old softball. It has some strange scratches on it.
     > A long rope is curled up on the floor. Despite the environment, it feels quite sturdy.
     > Additionally, there is a small whistle.
@@ -202,6 +210,7 @@ scene equipment
             goto alone_in_the_cabin
 
 scene equipment_no_softball
+    art equipment_no_softball
     > A long rope is curled up on the floor. Despite the environment, it feels quite sturdy.
     > Additionally, there is a small whistle.
     wait 6
@@ -215,6 +224,7 @@ scene equipment_no_softball
             goto leave_equipment
 
 scene equipment_no_rope
+    art equipment_no_rope
     > You notice an old softball. It has some strange scratches on it.
     > Additionally, there is a small whistle.
     wait 6
@@ -228,6 +238,7 @@ scene equipment_no_rope
             goto leave_equipment
 
 scene equipment_no_whistle
+    art equipment_no_whistle
     > You notice an old softball. It has some strange scratches on it.
     > A long rope is curled up on the floor. Despite the environment, it feels quite sturdy.
     wait 6
@@ -267,6 +278,7 @@ scene leave_equipment
     goto alone_in_the_cabin
 
 scene other_room
+    art hook_room
     > The figure stands over a sink, filled to the brim with black slop.
     > Rabbits, raccoons, ferrets and other critters hang from the ceiling on hooks, dripping blood onto the wooden floor.
     > Additional hooks hang empty, ready for flesh to hang from them.
@@ -286,6 +298,7 @@ scene other_room
             wait 3
             > They pick up a hatchet from the sink. It is coated in black slop.
             wait 3
+            art hatchet_offer
             > The figure reaches out, seemingly offering the hatchet to you.
             > You stare at the hatchet, and you sense that this is an offer for a new life.
             wait 7
@@ -338,6 +351,7 @@ scene other_room
                     wait 3
                     > But the figure noticed you take it.
                     wait 3
+                    art hatchet
                     > The figure rushes at you and reveals a hatchet.
                     > Wielding the hatchet, they swing at your head.
                     > It slams into your skull, instantly killing you.
@@ -352,6 +366,7 @@ scene other_room
             goto other_room
 
 scene other_room_no_hook
+    art hook_room
     > The figure stands over a sink, filled to the brim with black slop.
     > Rabbits, raccoons, ferrets and other critters hang from the ceiling on hooks, dripping blood onto the wooden floor.
     > Additional hooks hang empty, ready for flesh to hang from them.
@@ -369,6 +384,7 @@ scene other_room_no_hook
             wait 3
             > The figure turns toward you.
             > The figure picks up a hatchet from the sink. It is coated in black slop.
+            art hatchet_offer
             > The figure reaches out, seemingly offering the hatchet to you.
             > You stare at the hatchet, and you sense that this is an offer for a new life.
             wait 10
@@ -421,12 +437,14 @@ scene figure_part_two
         * Try to escape through the door.
             goto cabin_door_locked
         * Try to escape through the window.
+            art cabin_window
             > You rush over to the window. It is old and rusted.
             > You try to get it open, but it's stuck.
             wait 3
             > What would you like to do?
             choose I would like to...
                 * Try to force it open.
+                    art cabin_window_open
                     > You manage to force the window open, slamming up with a thud.
                     wait 3
                     > You can hear the mysterious figure heading for the room.
@@ -434,8 +452,10 @@ scene figure_part_two
                     solve 2
                     solve 5
                     > You quickly launch yourself out of the cabin, running as fast as you can.
+                    art figure_in_doorway
                     > You look back and see the figure standing in the doorway of the cabin, But they're not chasing you.
                     wait 8
+                    art woods
                     > After a few minutes you feel safe, and finally take a breath.
                     > But you soon realize you're lost in the woods.
                     wait 5
@@ -453,6 +473,7 @@ scene figure_part_two
     > They grab you by your shirt and drag you into the backroom.
     > Kicking and squirming, you fail to break free of their grasp.
     wait 3
+    art hook_room
     > They lift you up, and slap your upper back into one of the empty hooks.
     wait 3
     > The pain is like nothing you have ever felt. You feel your blood flow down your back as everything becomes blurry.
@@ -465,6 +486,7 @@ scene refuse_hatchet
     mood blood
     > You stand still and, in effect, refuse the hatchet.
     wait 3
+    art figure_close
     > The figure screams at you, furious that you refused the offer.
     > You have never heard such an unnatural scream before.
     wait 3
@@ -473,6 +495,7 @@ scene refuse_hatchet
     die 2
 
 scene figure_strikes
+    art figure_close
     mood blood
     > The figure slams down its feet, kicking their chair back, and stares down at you.
     wait 3
@@ -487,8 +510,10 @@ scene cabin_door_locked
     > You jump up and run for the door.
     > You reach the door and try to turn the knob.
     wait 4
+    art cabin_door
     > It's locked.
     wait 3
+    art figure_close
     > You turn around and the figure is standing right in front of you.
     wait 4
     > He strikes you with his staff, and you again fall unconscious.
@@ -512,6 +537,7 @@ scene hatchet_to_the_head
     mood blood
     > You continue to approach, when suddenly the figure turns towards you.
     wait 3
+    art hatchet
     > They are wielding a hatchet, and swing it at your head.
     > It slams into your skull, instantly killing you.
     wait 3

@@ -16,12 +16,14 @@ scene rockslide
     goto at_the_rockslide
 
 scene at_the_rockslide
+    backdrop rockslide
     > What would you like to do?
     choose I would like to...
         * [has hook and has rope] Try to climb the rocks using some items you have.
             > Before attempting to climb the rocks manually, you realize you have some rope and a hook you managed to take from the cabin.
             wait 5
             music compass_found once
+            art grappling_hook
             > After a little bit of work, you have managed to make a grappling hook!
             give grappling hook
             take rope
@@ -78,6 +80,7 @@ scene at_the_rockslide
             goto bus_stop
 
 scene swing_grappling_hook
+    art grappling_hook
     solve 6
     > You swing your grappling hook and release, sending the hook high into the air.
     > It catches onto a rock at the very top and you start to make your ascent.
@@ -89,7 +92,7 @@ scene swing_grappling_hook
 scene ops_message_three
     > This is what it reads:
     wait 3
-    page report
+    page report as report_1997
     art letterhead
     > 09/10/1997
     > All seven seemed to be acutely affected by X443D2.
@@ -98,6 +101,7 @@ scene ops_message_three
     read Press enter when you're done reading.
 
 scene clifftop
+    art clifftop
     > You turn around and look out over the cliff.
     wait 3
     > You view the road stretching out in a straight line as far as you can.
@@ -119,6 +123,7 @@ scene clifftop
             > You look around the area.
             > It mostly seems just to be a small clearing with woods surrounding all sides.
             wait 5
+            art trapdoor
             > Just as you're about to end your surveying, you notice a small trapdoor in the ground.
             wait 3
             > But it's locked.
@@ -127,11 +132,12 @@ scene clifftop
                 > What would you like to do?
                 choose I would like to...
                     * Use the key Ms. Ravenlock gave you on the trapdoor.
+                        art trapdoor_open
                         > You open the trapdoor and find two pieces of paper inside a hole under it.
                         wait 3
                         > This is what the first paper reads:
                         wait 3
-                        page margaret torn
+                        page margaret torn as trapdoor_page
                         > 12/01/2003
                         > That lumber mill manager stole it!!
                         > He must have found out that I had set up my research base there.

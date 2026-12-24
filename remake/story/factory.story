@@ -33,6 +33,7 @@ scene factory_outside_choice
                 > A faint glow and hum emanates from the factory.
             wait 3
             if not has nightshade flower
+                art nightshade
                 > You notice a small flower blooming under the moonlight.
                 > It seems it is the beautiful nightshade flower!
                 wait 5
@@ -74,8 +75,10 @@ scene factory_outside_choice
 scene factory_main
     if marked electricity
         mood machines
+        art factory_inside_lit
     else
         mood factory
+        art factory_inside
     > The factory's main floor spreads out in front of you.
     > Towering woodworking machines line up in rows.
     > Logs, planks, and other forms of wood fill up the rest of the room.
@@ -107,6 +110,7 @@ scene manager_office
     > The manager has always been a mysterious individual. In fact, you don't know if you've ever met them. Let alone been inside their office.
     > The only boss you've ever known is your shift lead.
     wait 8
+    art manager_door
     > You reach the door.
     > There is a keypad next to it.
     mark keypad
@@ -120,17 +124,19 @@ scene manager_office
         goto keypad
 
 scene keypad
+    backdrop manager_door
     > What would you like to do?
     choose I would like to...
         * Input the code.
             > The keypad lights up.
-            ask PLEASE ENTER PASSWORD:
+            keypad PLEASE ENTER PASSWORD:
                 when 1849562
                     > You hear a click.
                     wait 3
                     music manager_office loop
                     > You try the door, and it swings open.
                     wait 3
+                    art manager_office
                     > You step inside the manager's office.
                     wait 3
                     > Somewhat surprisingly, it looks like a normal office.
@@ -148,10 +154,11 @@ scene keypad
             goto factory_main
 
 scene inside_manager_office
-    backdrop factory
+    backdrop manager_office
     > What would you like to do?
     choose I would like to...
         * Check out the trophies.
+            art trophies
             > You check out the trophies.
             wait 3
             > There seems to be three awards displayed.
@@ -191,6 +198,7 @@ scene inside_manager_office
             goto inside_manager_office
 
 scene desk
+    backdrop desk
     > What would you like to do?
     choose I would like to...
         * Read the crumpled up piece of paper.
@@ -273,7 +281,7 @@ scene desk
             goto desk
 
 scene paper_message
-    page report
+    page report as supervisor_notice
     art letterhead
     > 09/20/2004
     > ATTENTION TO THE DENDROLOGY BIOENGINEERING PROJECT MATERIALS MANUFACTURING SUPERVISOR:
@@ -293,6 +301,10 @@ scene storage_room
         mood machines
     else
         mood factory
+    if has gloves
+        art storage_room_no_gloves
+    else
+        art storage_room
     > You look around the storage room.
     if not has gloves
         > There are two items that interest you.
@@ -325,8 +337,10 @@ scene storage_room
 scene power_room
     if marked electricity
         mood machines
+        art power_room_on
     else
         mood factory
+        art power_room
     > You enter the power room.
     > The power room is filled with electrical equipment you don't understand.
     > But you do know where the switchboard is.
@@ -348,10 +362,12 @@ scene power_choice
                     mood machines
                     count power_starts + 1
                     solve 8
+                    art power_room_on
                     > The lights immediately turn on, and you can hear machinery humming.
                     wait 3
                     goto power_choice
                 else
+                    art electrocuted
                     > Suddenly you feel a large surge of electricity shoot through you.
                     mood surge
                     music electrocution once
@@ -375,6 +391,7 @@ scene power_choice
                 music forest loop
                 unmark electricity
                 mood factory
+                art power_room
                 > The power is now off.
                 wait 3
                 goto power_choice

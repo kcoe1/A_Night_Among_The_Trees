@@ -13,11 +13,14 @@ A text adventure with twenty endings.
 | Arrows, then Enter | Pick a choice |
 | Space, or click | Skip a pause |
 | Mouse wheel, Page Up / Page Down | Reread earlier text |
+| Esc | Menu: save, load, documents, sound, full screen, quit |
+| D | The documents you have found |
 | M | Sound on or off |
 | Q | Shorten pauses on text you have already read |
 | F11 | Full screen |
 
-Progress is saved by itself in `%APPDATA%\A Night Among the Trees\progress.json`.
+There are six save slots in the menu. A save goes back to the last choice you were given.
+The night in progress, endings and documents are also saved by themselves in `%APPDATA%\A Night Among the Trees\progress.json`.
 Delete that file to start from nothing.
 
 ## Changing the story
@@ -39,8 +42,9 @@ On Windows, double-click `build.bat`. The game appears in `dist/`.
 | `trees/app.py`, `trees/panels.py`, `trees/pages.py` | The window, and the papers you read |
 | `trees/light.py` | How the colours drift from one moment to the next |
 | `tools/make_papers.py` | Draws the paper textures and the newspaper photo |
+| `trees/popups.py` | The menu, save slots, documents screen and keypad |
 | `trees/look.py` | Colours, fonts and handwriting |
 | `trees/audio.py`, `trees/progress.py` | Sound, and saved progress |
-| `tests/test_game.py` | Checks for loose ends and plays at random: `python -m unittest discover tests` |
+| `tests/` | Checks for loose ends, plays at random and tries the window: `python -m unittest discover tests` |
 
-Fonts: Spectral, Patrick Hand, Caveat, Shadows Into Light, Courier Prime, Kalam, Tinos, UnifrakturCook (SIL Open Font License) and DejaVu Sans Mono; licences are in `assets/fonts/`.
+Fonts: Spectral, Patrick Hand, Caveat, Shadows Into Light, Courier Prime, Kalam, Tinos, UnifrakturCook (SIL Open Font License) Homemade Apple (Apache License) and DejaVu Sans Mono; licences are in `assets/fonts/`.

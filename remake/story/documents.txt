@@ -1,0 +1,28 @@
+# Every paper in the game, in the order the Documents screen shows them.
+# name (used by "page ... as NAME" in the story) | group | title
+entry_one | The notebook | First entry
+entry_two | The notebook | Second entry
+entry_three | The notebook | Third entry
+entry_four | The notebook | Fourth entry
+entry_five | The notebook | Fifth entry
+entry_six | The notebook | Sixth entry
+entry_seven | The notebook | Seventh entry
+entry_eight | The notebook | Last page
+own_entries | The notebook | What you wrote
+road_note | Loose pages | Note by the road
+treetop_page | Loose pages | Page from the treetop
+grass_page | Loose pages | Page in the grass
+trapdoor_page | Loose pages | Page under the trapdoor
+report_1997 | Project files | Paper under a rock
+report_2002 | Project files | Paper in a branch
+supervisor_notice | Project files | Notice to the supervisor
+personnel_notice | Project files | Notice to all personnel
+letter_to_mary | Project files | Letter to Director Mary
+letter_to_try | Project files | Letter to Dr. Try
+memo | Project files | Memo in cabinet 306
+ripped_report | Project files | Ripped report
+floor_message | Project files | Message on the floor
+newspaper | Other papers | Newspaper article
+rules | Other papers | Rules on the door
+map | Other papers | Sketch of the area
+girls_drawing | Other papers | The girl's drawing

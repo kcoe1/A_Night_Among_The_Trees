@@ -5,6 +5,7 @@ scene midnight_bus
     > The bus starts rolling down the road.
     wait 3
     if not marked girlGone
+        art bus_inside
         > After you board you notice there is only you, the driver, and one other passenger about 3 rows ahead of the back.
         > The driver looks normal enough.
         > They're wearing a dark purple button down with a black tie and black pants.
@@ -14,12 +15,14 @@ scene midnight_bus
         > The bus itself is lit by purple lighting and the seats look awfully cozy.
         > Windows line the sides, allowing you to see the dark woods outside as the bus rushes past.
     else
+        art bus_inside
         > After you board you notice there is only you and the driver.
         > The driver looks normal enough.
         > They're wearing a dark purple button down with a black tie and black pants.
         > The bus itself is lit by purple lighting and the seats look awfully cozy.
         > Windows line the sides, allowing you to see the dark woods outside as the bus rushes past.
     wait 16
+    art bus_driver
     > The driver turns to you.
     > "Bus pass please."
     wait 3
@@ -66,6 +69,8 @@ scene no_bus_pass
     wait 3
     > You look around, unsure of what to say.
     wait 3
+    mood void
+    art void
     > Suddenly you can't see anything.
     > You back up in confusion, but you don't bump into the side of the bus.
     wait 5
@@ -78,6 +83,7 @@ scene no_bus_pass
     goto void_ending
 
 scene on_the_bus
+    backdrop bus_inside
     if not marked girlGone
         > What would you like to do?
         choose I would like to...
@@ -111,6 +117,7 @@ scene on_the_bus
                 goto on_the_bus
 
 scene driver
+    art bus_driver
     > You walk over to the bus driver.
     wait 3
     > He doesn't look at you.
@@ -120,6 +127,7 @@ scene driver
     goto driver_choice
 
 scene driver_choice
+    backdrop bus_driver
     count annoyed + 1
     > What would you like to do?
     choose I would like to...
@@ -158,6 +166,7 @@ scene driver_choice
             > The bus driver slowly nods.
             wait 3
             > They pull out a small, round compass and hand it to you.
+            art compass
             wait 3
             > "This will always point you to the nearest bus stop."
             > "And if you are in need of it, the Midnight Bus will come."
@@ -177,6 +186,7 @@ scene driver_choice
             goto driver_choice
 
 scene passenger
+    backdrop girl
     > You walk over to the other passenger.
     wait 3
     > She doesn't look at you.
@@ -232,6 +242,7 @@ scene passenger
             goto passenger
 
 scene girl_convo
+    backdrop girl
     > What do you say to her?
     choose I say...
         * "Buses, am I right?"
@@ -254,6 +265,7 @@ scene girl_convo
             goto on_the_bus
 
 scene crying
+    backdrop girl
     > "I don't really want to talk about it."
     wait 3
     > What would you like to do?
@@ -290,6 +302,7 @@ scene crying
             goto crying
 
 scene her_story
+    backdrop girl
     > After some time she speaks again.
     wait 3
     > "I killed my boyfriend."
@@ -337,6 +350,7 @@ scene her_story
     wait 3
     > She says something to him and he nods.
     wait 3
+    art bus_inside
     > The bus slowly comes to a stop, and she walks off.
     wait 3
     > You take a moment to take in what she just told you.
@@ -366,7 +380,9 @@ scene girl_bus
             wait 3
             > She shows you the first page of her notebook.
             wait 2
+            page girl as girls_drawing
             art girls_drawing
+            read Press enter when you're done reading.
             wait 3
             goto girl_convo
         * "How long have you been riding?"
@@ -383,6 +399,7 @@ scene girl_bus
             goto girl_convo
 
 scene seat
+    backdrop bus_window
     if unwritten = 1
         > You open the notebook to a blank page near the back.
         wait 3
@@ -528,7 +545,7 @@ scene notebook
             goto notebook
 
 scene entry_one
-    page maggie_child
+    page maggie_child as entry_one
     > I CAN'T BELIEVE ITS REAL!!!!!
     > oh my god i am literally sitting on THE MIDNIGHT BUS rght now!
     > like literally like i cannot stop hypervenilating
@@ -572,7 +589,7 @@ scene entry_one
     goto notebook
 
 scene entry_two
-    page maggie_older
+    page maggie_older as entry_two
     > reporter Maggie, signing back in for the scoop of a lifetime
     > the midnight bus!! what is it? where is it? is it free?
     > dear reader, all in due time
@@ -601,7 +618,7 @@ scene entry_two
     goto notebook
 
 scene entry_three
-    page margaret_1985
+    page margaret_1985 as entry_three
     > 7/4/85
     > I just needed some time to think.
     > I really messed up.
@@ -612,7 +629,7 @@ scene entry_three
     goto notebook
 
 scene entry_four
-    page margaret
+    page margaret as entry_four
     > February 11, 2003
     > I need to organize my thoughts.
     > Reflecting on it, it's remarkable that I came across this bus.
@@ -651,7 +668,7 @@ scene entry_four
     goto notebook
 
 scene entry_five
-    page margaret
+    page margaret as entry_five
     > December 3, 2003
     > They shut down the factory today.
     > And I guess that turns off electricity for the whole area.
@@ -671,7 +688,7 @@ scene entry_five
     goto notebook
 
 scene entry_six
-    page margaret_lost
+    page margaret_lost as entry_six
     > M a rch
     > I kno w im l  osing m y min d
     > i veb eeen in the wOOds fo r too long
@@ -686,13 +703,13 @@ scene entry_six
     goto notebook
 
 scene entry_seven
-    page margaret_lost
+    page margaret_lost as entry_seven
     art the_trees_are_a_street
     read Press enter when you're done reading.
     goto notebook
 
 scene entry_eight
-    page margaret
+    page margaret as entry_eight
     > Route to cave:
     > After entering woods, go right, left, left.
     read Press enter when you're done reading.
@@ -708,7 +725,7 @@ scene buses_am_i_right
     goto girl_convo
 
 scene own_entries
-    page player
+    page player as own_entries
     list entries
     read Press enter when you're done reading.
     goto notebook

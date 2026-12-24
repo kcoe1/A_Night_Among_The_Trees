@@ -28,6 +28,7 @@ scene go_back
     wait 3
 
 scene follow_compass
+    art compass
     > You take out your compass and it points you straight back to the bus stop.
     wait 3
     > You reach the bus stop safely.
@@ -416,6 +417,7 @@ scene figure_in_woods
     wait 3
     if marked figure
         > They spring up, shining a light right at you.
+        art hatchet
         > They throw a hatchet straight at your head with lightning speed!
         > It seems they weren't pleased you ran away...
         wait 5
@@ -435,6 +437,7 @@ scene cave
             > You head inside the cave.
             wait 3
             mood cave
+            art cave_inside
             music cave loop
             goto inside_cave
         * Go back.
@@ -447,6 +450,7 @@ scene cave
             goto cave
 
 scene inside_cave
+    backdrop cave_inside
     > You find yourself in the middle of cave.
     > There seems to be two paths on opposite sides. Do you head left or right?
     choose I would like to...
@@ -477,6 +481,7 @@ scene inside_cave
             wait 3
             > It looks like...
             wait 2
+            art bear
             > A BEAR!
             mood danger
             music bear loop
@@ -513,6 +518,7 @@ scene campfire
                 wait 3
                 > And there doesn't seem to be anyone around.
                 wait 3
+                art paper_in_tree
                 > You notice something is flapping at the top of a tree.
                 wait 3
                 > But it's too high up.
@@ -554,7 +560,7 @@ scene campfire
                         wait 5
                         > This is what it reads:
                         wait 3
-                        page margaret torn
+                        page margaret torn as treetop_page
                         > 12/08/2003
                         > I've waited for the bus every day since Wednesday.
                         > And it still hasn't shown. At least the Midnight Bus comes.
@@ -592,7 +598,7 @@ scene journal_page
     wait 3
     > This is what it reads:
     wait 3
-    page margaret torn
+    page margaret torn as grass_page
     > 08/10/2003
     > I cannot believe I am still here.
     > I say four months and then I get hooked on researching the paranormal...

@@ -7,11 +7,13 @@ import pygame
 
 from . import look
 from .paths import RESOURCES
+from .popups import Popup
 
 SHEETS = {      # width and height of one sheet at the design size
-    "notebook": (560, 640), "office": (640, 690), "newsprint": (860, 720)}
-TORN_NOTEBOOK = (640, 640)
-DRAWING = (1000, 480)       # a notebook page turned sideways
+    "notebook": (550, 640), "office": (640, 690), "newsprint": (860, 720),
+    "card": (600, 690), "floor": (760, 700)}
+TORN_NOTEBOOK = (620, 640)
+SPACING = {"notebook": 28, "office": 25, "newsprint": 23, "card": 42, "floor": 24}
 
 
 NEWSPAPER = "Mountain Gazette"     # as it calls itself at the end of the article
@@ -32,21 +34,19 @@ def spread(picture, size):
     return sheet
 
 
-class PaperPage:
+class PaperPage(Popup):
     """An open notebook (two pages at a time), or one loose sheet."""
-    RISE = 0.3
-
     def __init__(self, style, torn, now):
+        super().__init__(now)
         self.paper, self.hand = look.PAGES[style]
         self.torn = torn
         self.bound = self.paper == "notebook" and not torn
-        self.opened = now
         self.lines = []         # text, or ("art", drawing)
         self.headings = set()   # which lines are underlined
         self.prompt = ""
         self.turned = 0         # which page, or pair of pages, is showing
         self.spreads = 1
-        self._cache = (None, None)
+        self._cache = (None, None, None)
 
     def write(self, text, heading=False):
         if heading:
@@ -128,61 +128,75 @@ class PaperPage:
         colour = look.PAPER[self.paper]
         if self.torn:
             chance, step = random.Random(7), max(4, round(9 * scale))
-            rip = [(x, chance.uniform(0, 8 * scale)) for x in range(0, w + step, step)]
-            if self.paper == "office":      # an excerpt: ripped along the bottom too
+            if self.paper == "office":      # an excerpt: ripped along the top and bottom
+                top = [(x, chance.uniform(0, 8 * scale)) for x in range(0, w + step, step)]
                 low = [(x, h - chance.uniform(0, 16 * scale)) for x in range(w, -step, -step)]
-            else:
-                low = [(w, h), (0, h)]
-            pygame.draw.polygon(paper, colour, rip + low)
+                pygame.draw.polygon(paper, colour, top + low)
+            else:                           # pulled out of the notebook, away from its spine
+                left = [(chance.uniform(0, 11 * scale), y) for y in range(h, -step, -step)]
+                pygame.draw.polygon(paper, [min(255, c + 12) for c in colour], left + [(w, 0), (w, h)])
+                pygame.draw.polygon(paper, colour, [(x + chance.uniform(2, 5) * scale, y) for x, y in left]
+                                    + [(w, 0), (w, h)])
         else:
             paper.fill(colour)
         if self.paper == "office":
             grain = pygame.transform.smoothscale(texture("office.jpg").convert(24), size)
-            if self.torn:
-                paper.fill((255, 255, 255, 0), special_flags=pygame.BLEND_RGBA_MAX)
-            else:
-                paper.fill((255, 255, 255))
+            paper.fill((255, 255, 255, 0), special_flags=pygame.BLEND_RGBA_MAX)
             paper.blit(grain, (0, 0), special_flags=pygame.BLEND_RGB_MULT)
-            if not self.torn:
+            if not self.torn and self.hand != "pencil":
                 self._staple(paper, scale)
-        if self.paper == "notebook":
+        elif self.paper == "notebook":
             for y in range(round(62 * scale), h - round(20 * scale), self._pitch(scale)):
-                pygame.draw.line(paper, look.RULE, (0, y), (w, y))
+                pygame.draw.line(paper, look.RULE, (round(12 * scale) if self.torn else 0, y), (w, y))
             x = round(48 * scale)
-            pygame.draw.line(paper, look.MARGIN, (x, round(8 * scale)), (x, h))
-            for part in (.12, .5, .88):
-                pygame.draw.circle(paper, (0, 0, 0, 0), (round(22 * scale), round(h * part)),
-                                   round(8 * scale))
+            pygame.draw.line(paper, look.MARGIN, (x, 0), (x, h))
+        elif self.paper == "card":
+            ink = look.HANDS[self.hand][2]
+            for inset, thick in ((16, 2), (23, 1)):
+                pygame.draw.rect(paper, ink, paper.get_rect().inflate(-2 * inset * scale, -2 * inset * scale),
+                                 max(1, round(thick * scale)))
+            pygame.draw.circle(paper, (70, 58, 40), (w // 2 + 2, round(33 * scale) + 2), round(7 * scale))
+            pygame.draw.circle(paper, (176, 142, 74), (w // 2, round(33 * scale)), round(7 * scale))
+            pygame.draw.circle(paper, (226, 200, 140), (w // 2 - 2, round(31 * scale)), round(2.4 * scale))
+        elif self.paper == "floor":
+            tile = round(95 * scale)        # white floor tiles under a strange, dark light
+            for x in range(0, w + 1, tile):
+                pygame.draw.line(paper, (32, 25, 50), (x, 0), (x, h))
+            for y in range(0, h + 1, tile):
+                pygame.draw.line(paper, (32, 25, 50), (0, y), (w, y))
         return paper
 
     def _pitch(self, scale):
-        spacing = {"notebook": 28, "office": 25, "newsprint": 23}[self.paper]
-        return max(10, round(spacing * scale))
+        return max(10, round(SPACING[self.paper] * scale))
 
     # --- putting them together ---
 
-    def _picture(self, scale):
+    def picture(self, scale):
+        """The whole paper as one image."""
         if self.paper == "newsprint":
             return self._newspaper(scale)
-        drawing = self.paper == "notebook" and any(isinstance(n, tuple) for n in self.lines)
-        size = DRAWING if drawing else SHEETS[self.paper]
-        if self.paper == "notebook" and self.torn:
-            size = TORN_NOTEBOOK
+        size = TORN_NOTEBOOK if self.paper == "notebook" and self.torn else SHEETS[self.paper]
         w, h = (round(n * scale) for n in size)
-        if drawing:
-            sheet = self._blank((w, h), scale)
-            picture = self._drawing(self.lines[0][1], w - round(110 * scale), round(40 * scale))
-            sheet.blit(picture, picture.get_rect(center=(w // 2 + round(20 * scale), h // 2)))
-            return sheet
+        if len(self.lines) == 1 and isinstance(self.lines[0], tuple):
+            return self._page_of_drawing((w, h), scale)
 
         self._measuring = self._face(scale)
         across = 2 if self.bound else 1
-        left = round((58 if self.paper == "notebook" else 64) * scale)
-        width = w - left - round((20 if self.paper == "notebook" else 60) * scale)
-        first, last = round(62 * scale), h - round(28 * scale)
+        left = round({"notebook": 58, "card": 46, "floor": 70}.get(self.paper, 64) * scale)
+        width = w - left - round({"notebook": 20, "card": 40}.get(self.paper, 60) * scale)
+        first, last = round((92 if self.paper == "card" else 62) * scale), h - round(28 * scale)
         pitch = self._pitch(scale)
         sheets, y = [self._blank((w, h), scale)], first
         for number, line in enumerate(self.lines):
+            if self.paper == "card" and number == 0:        # the sign's printed title
+                size = 30
+                while look.font("Tinos-Bold.ttf", round(size * scale)).size(line)[0] > width:
+                    size -= 1
+                title = look.font("Tinos-Bold.ttf", round(size * scale)).render(
+                    line, True, look.HANDS[self.hand][2])
+                sheets[-1].blit(title, title.get_rect(midbottom=(w // 2, y)))
+                y += pitch
+                continue
             if isinstance(line, tuple):     # a letterhead, or type above handwriting
                 picture = self._drawing(line[1], width, round(12 * scale))
                 top = round(34 * scale)
@@ -214,16 +228,48 @@ class PaperPage:
         if across == 1:
             tilt = 1.6 if self.torn else 0
             return pygame.transform.rotozoom(shown[0], tilt, 1) if tilt else shown[0]
-        picture = pygame.Surface((w * 2, h), pygame.SRCALPHA)
-        picture.blit(shown[0], (0, 0))
-        picture.blit(shown[1] if len(shown) > 1 else self._blank((w, h), scale), (w, 0))
-        fold = round(26 * scale)
+        return self._bind(shown[0], shown[1] if len(shown) > 1 else self._blank((w, h), scale), scale)
+
+    def _page_of_drawing(self, size, scale):
+        """A drawing on its own: across the open notebook, or on one loose sheet."""
+        sheet = self._blank(size, scale)
+        if self.bound:
+            sheet = self._bind(sheet, self._blank(size, scale), scale)
+        w, h = sheet.get_size()
+        if self.hand == "girl":         # the first page of a notebook is on the right
+            picture = self._drawing(self.lines[0][1], w // 2 - round(110 * scale), round(30 * scale))
+            sheet.blit(picture, picture.get_rect(center=(w * 3 // 4 + round(14 * scale), h // 2)))
+            return sheet
+        picture = self._drawing(self.lines[0][1], w - round(110 * scale), round(30 * scale))
+        sheet.blit(picture, picture.get_rect(center=(w // 2, h // 2)))
+        return sheet
+
+    def _bind(self, left, right, scale):
+        """Two pages of the open notebook, lying on its dark blue cover."""
+        w, h = left.get_size()
+        edge, leaf = round(13 * scale), max(1, round(2 * scale))
+        book = pygame.Surface((w * 2 + 2 * edge, h + 2 * edge), pygame.SRCALPHA)
+        pygame.draw.rect(book, look.COVER, book.get_rect(), border_radius=round(9 * scale))
+        for n in range(3, 0, -1):           # the pages underneath
+            tone = [c - 14 * n for c in look.PAPER["notebook"]]
+            pygame.draw.rect(book, tone, (edge - n * leaf, edge, w * 2 + 2 * n * leaf, h + n * leaf))
+        book.blit(left, (edge, edge))
+        book.blit(right, (edge + w, edge))
+        fold = round(30 * scale)
         for d in range(fold):
             shade = pygame.Surface((1, h), pygame.SRCALPHA)
-            shade.fill((70, 56, 40, round(64 * (1 - d / fold) ** 2)))
-            picture.blit(shade, (w - 1 - d, 0))
-            picture.blit(shade, (w + d, 0))
-        return picture
+            shade.fill((70, 56, 40, round(72 * (1 - d / fold) ** 2)))
+            book.blit(shade, (edge + w - 1 - d, edge))
+            book.blit(shade, (edge + w + d, edge))
+        chance = random.Random(5)           # what is left of the pages that were ripped out
+        stub = [(edge + w, edge + y) for y in (0, h)][::-1]
+        ragged = [(edge + w + chance.uniform(3, 9) * scale, edge + y) for y in range(0, h, max(4, round(9 * scale)))]
+        pygame.draw.polygon(book, [c - 22 for c in look.PAPER["notebook"]], stub + ragged)
+        pygame.draw.line(book, (150, 138, 112), (edge + w, edge), (edge + w, edge + h))
+        for y in range(round(40 * scale), h, round(92 * scale)):        # stitches
+            pygame.draw.line(book, (120, 108, 88), (edge + w, edge + y), (edge + w, edge + y + round(20 * scale)),
+                             max(1, round(2 * scale)))
+        return book
 
     @staticmethod
     def _staple(paper, scale):
@@ -371,24 +417,19 @@ class PaperPage:
                 first = end
         return rows
 
-    def draw(self, screen, scale, now):
+    def draw(self, screen, scale, now, mouse=None):
         key = (scale, self.turned, len(self.lines))
         if self._cache[0] != key:
-            self._cache = (key, self._picture(scale))
-        picture = self._cache[1]
-        rise = min(1, (now - self.opened) / self.RISE)
-        dark = pygame.Surface(screen.get_size(), pygame.SRCALPHA)
-        dark.fill((0, 0, 0, round(170 * rise)))
-        screen.blit(dark, (0, 0))
-        box = picture.get_rect(center=screen.get_rect().center)
-        box.y += round((1 - rise) ** 2 * 120 * scale) - round(20 * scale)
-        shadow = pygame.mask.from_surface(picture).to_surface(
-            setcolor=(0, 0, 0, 90), unsetcolor=(0, 0, 0, 0))
-        screen.blit(shadow, box.move(round(8 * scale), round(10 * scale)))
-        screen.blit(picture, box)
+            picture = self.picture(scale)
+            shadow = pygame.mask.from_surface(picture).to_surface(
+                setcolor=(0, 0, 0, 90), unsetcolor=(0, 0, 0, 0))
+            self._cache = (key, picture, shadow)
+        _, picture, shadow = self._cache
+        self.show(screen, picture, scale, now, shadow, lift=16)
         note = self.prompt
         if self.turned < self.spreads - 1:
             note = "Press space to turn the page."
         words = look.font("quiet", round(18 * scale)).render(note, True, look.TEXT)
+        words.set_alpha(round(255 * self.amount(now)))
         screen.blit(words, words.get_rect(midbottom=(screen.get_width() // 2,
-                                                     screen.get_height() - round(14 * scale))))
+                                                     screen.get_height() - round(10 * scale))))

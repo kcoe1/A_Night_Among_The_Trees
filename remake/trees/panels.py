@@ -43,6 +43,15 @@ class ArtPanel:
         self._cache[key] = picture
         return picture
 
+    def small(self, name, size, colour):
+        """A thumbnail in one colour."""
+        picture = self._render(name, (size[0] * 4, size[1] * 4))
+        fit = min(size[0] / picture.get_width(), size[1] / picture.get_height())
+        picture = pygame.transform.smoothscale(
+            picture, (int(picture.get_width() * fit), int(picture.get_height() * fit)))
+        picture.fill((*[min(255, c + 40) for c in colour], 255), special_flags=pygame.BLEND_RGBA_MULT)
+        return picture
+
     def draw(self, screen, box, ink, now):
         if self.frame:
             picture = self.frame
@@ -171,7 +180,8 @@ class ChoicePanel:
         return self._layout(width, scale)[1] + round((30 + (12 if self.seconds else 0)) * scale)
 
     def time_left(self, now):
-        return self.seconds - (now - self.appeared)
+        """The clock only starts once there has been time to read (see App.on_choose)."""
+        return self.seconds - max(0, now - self.appeared)
 
     def move(self, dx, dy):
         if self.chosen_by_keys is None:
@@ -228,24 +238,25 @@ class SidePanel:
         self.endings = endings
         self.controls = {}
 
-    def draw(self, screen, box, scale, mouse, state, muted, quick):
+    def draw(self, screen, box, scale, mouse, state, rows, items_shown):
         heading = look.font("quiet", round(19 * scale))
         body = look.font("story", round(18 * scale))
         small = look.font("story", round(16 * scale))
         y = box.y
-        screen.blit(heading.render("You are carrying", True, look.QUIET), (box.x, y))
-        y += round(32 * scale)
+        if items_shown:
+            screen.blit(heading.render("You are carrying", True, look.QUIET), (box.x, y))
+            y += round(32 * scale)
 
         # the endings grid is anchored to the bottom; items get the space above it
         gap = round(5 * scale)
         cell = (box.w - gap * 4) // 5
         cell_h = round(cell * .72)
-        controls_y = box.bottom - round(78 * scale)
-        note_y = controls_y - round(96 * scale)
+        controls_y = box.bottom - round(25 * len(rows) * scale)
+        note_y = controls_y - round(88 * scale)
         grid_y = note_y - (cell_h + gap) * 4 - round(4 * scale)
         title_y = grid_y - round(32 * scale)
 
-        items = list(dict.fromkeys(state.items))
+        items = list(dict.fromkeys(state.items)) if items_shown else []
         line = round(25 * scale)
         room = max(1, (title_y - y - line // 2) // line)
         for i, item in enumerate(items):
@@ -256,7 +267,7 @@ class SidePanel:
             label = item if count == 1 else f"{item} x{count}"
             screen.blit(body.render(label, True, look.TEXT), (box.x, y))
             y += line
-        if not items:
+        if items_shown and not items:
             screen.blit(body.render("nothing yet", True, look.QUIET), (box.x, y))
 
         found = set(state.endings)
@@ -278,13 +289,16 @@ class SidePanel:
         for n, text in enumerate(look.wrap(note or "", small, box.w)[:4]):
             screen.blit(small.render(text, True, look.TEXT), (box.x, note_y + n * round(21 * scale)))
 
-        self.controls = {}
-        rows = [("mute", "M", "Sound: off" if muted else "Sound: on"),
-                ("quick", "Q", "Reread: quick" if quick else "Reread: slow"),
-                ("full", "F11", "Full screen")]
-        for n, (name, key, label) in enumerate(rows):
-            place = pygame.Rect(box.x, controls_y + n * round(25 * scale), box.w, round(25 * scale))
-            colour = look.TEXT if place.collidepoint(mouse) else look.QUIET
-            screen.blit(digits.render(key, True, look.LAMP), (place.x, place.y + round(5 * scale)))
-            screen.blit(small.render(label, True, colour), (place.x + round(38 * scale), place.y))
-            self.controls[name] = place
+        self.controls = draw_controls(
+            screen, [pygame.Rect(box.x, controls_y + n * round(25 * scale), box.w, round(25 * scale))
+                     for n in range(len(rows))], rows, scale, mouse)
+
+
+def draw_controls(screen, places, rows, scale, mouse):
+    """Key names with what they do. Returns {name: rect} for clicking."""
+    digits, small = look.font("art", round(13 * scale)), look.font("story", round(16 * scale))
+    for place, (_, key, label) in zip(places, rows):
+        colour = look.TEXT if place.collidepoint(mouse) else look.QUIET
+        screen.blit(digits.render(key, True, look.LAMP), (place.x, place.y + round(5 * scale)))
+        screen.blit(small.render(label, True, colour), (place.x + round(38 * scale), place.y))
+    return {name: place for place, (name, _, _) in zip(places, rows)}

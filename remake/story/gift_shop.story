@@ -41,7 +41,7 @@ scene gift_shop_outside
             wait 3
             > This is what it reads:
             wait 3
-            page margaret torn
+            page margaret torn as road_note
             > I managed to set up my campfire.
             > I seem to find it every time I just keep walking straight after I enter the woods.
             > I needed it to be a path I can actually remember.
@@ -55,6 +55,7 @@ scene gift_shop_outside
         * Try to head inside.
             > You approach the door.
             wait 3
+            art keycard_door
             > You try the door, but it's locked.
             wait 3
             if marked electricity
@@ -94,6 +95,7 @@ scene gift_shop_outside
 
 scene enter_gift_shop
     music gift_shop loop
+    art gift_shop_inside
     > You step inside The Lonely Beaver.
     wait 3
     > A few of the overhead lights still work, illuminating the store with a soft light.
@@ -103,11 +105,12 @@ scene enter_gift_shop
 
 scene gift_shop_inside
     mood gift_shop
-    backdrop gift_shop
+    backdrop gift_shop_inside
     > What would you like to do?
     choose I would like to...
         * Check the cash register.
             if not has notebook
+                art cash_register
                 > You walk over to the cash register.
                 > You open it, and a stream of spiders scatter out.
                 wait 3
@@ -125,7 +128,7 @@ scene gift_shop_inside
                         wait 5
                         > This is what it reads:
                         wait 3
-                        page margaret
+                        page margaret as entry_eight
                         > Route to cave:
                         > After entering woods, go right, left, left.
                         read Press enter when you're done reading.
@@ -137,6 +140,7 @@ scene gift_shop_inside
                         wait 3
                         goto gift_shop_inside
             else
+                art cash_register_empty
                 > You walk back over to the cash register.
                 wait 3
                 > Inside it is empty.
@@ -244,6 +248,7 @@ scene shelf
         goto gift_shop_inside
 
 scene backroom
+    art research_room
     mood emergency
     if not marked backroom
         mark backroom
@@ -277,10 +282,12 @@ scene backroom
     goto backroom_choice
 
 scene backroom_choice
+    backdrop research_room
     > What would you like to do?
     choose I would like to...
         * Investigate the bulletin board.
             mark bulletin board
+            art bulletin_board
             > You study the bulletin board.
             wait 3
             > You still can't believe someone managed to photograph all of these places and people.
@@ -294,6 +301,7 @@ scene backroom_choice
             wait 3
             goto backroom_choice
         * Investigate the filing cabinet.
+            art filing_cabinet
             > You go check out the filing cabinet.
             wait 3
             > There are three drawers on the cabinet.
@@ -303,6 +311,7 @@ scene backroom_choice
             goto filing_cabinet
         * [not marked transmitter on] Investigate the radio.
             mark transmitter on
+            art transmitter
             > You check out the radio.
             wait 3
             > Upon a closer inspection, it's not really a radio.
@@ -311,12 +320,14 @@ scene backroom_choice
             wait 3
             > The screen shows the words 'UNEXPECTED SHUTDOWN. RESET NEEDED.'
             wait 3
+            art transmitter_on
             > You press the reset button and the message disappears. Nothing else seems to have changed.
             wait 3
             > You decide to leave it alone.
             wait 3
             goto backroom_choice
         * [marked transmitter on] Investigate the radio.
+            art transmitter_on
             > You've already checked that out. There's more important things to do.
             wait 3
             goto backroom_choice
@@ -337,6 +348,9 @@ scene backroom_choice
             wait 5
             > There is far too much to fully investigate, but you manage to make a rough sketch using the back of one of the papers on the table.
             wait 7
+            page sketch as map
+            art map
+            read Press enter when you're done reading.
             art map
             wait 3
             > You can see the gift shop, the factory, and the bus station coming from the main road.
@@ -377,6 +391,7 @@ scene backroom_choice
             goto backroom_choice
 
 scene filing_cabinet
+    backdrop filing_cabinet
     > What would you like to do?
     choose I would like to...
         * Look in "Paul Bunyan Festival 1995".
@@ -415,13 +430,14 @@ scene filing_cabinet
             goto backroom_choice
 
 scene cabinet_three
+    backdrop filing_cabinet
     > What would you like to do?
     choose I would like to...
         * Read the newspaper article.
             mark filing cabinet
             > You read the newspaper article. This is what it reads:
             wait 3
-            page newspaper
+            page newspaper as newspaper
             > SEVEN MISSING FROM LOCAL PAUL BUNYAN FESTIVAL
             >
             > This is the third year our town's local lumber industry has put on a festival celebrating the legend Paul Bunyan.
@@ -438,6 +454,7 @@ scene cabinet_three
             wait 3
             goto cabinet_three
         * Watch the VHS tape on the TV.
+            art television
             > You put the VHS tape into the TV.
             wait 3
             > You press play.

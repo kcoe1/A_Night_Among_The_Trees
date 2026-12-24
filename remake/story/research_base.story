@@ -177,6 +177,7 @@ scene finale_message
     wait 6
     > This is what it says:
     wait 6
+    page floor as floor_message
     > Try, I love you.
     > This is our best chance.
     > And to all:
@@ -205,7 +206,7 @@ scene finale_message
     goto research_base_main_room_choice
 
 scene notice
-    page report
+    page report as personnel_notice
     art letterhead
     > 09/20/2004
     > ATTENTION TO ALL DENDROLOGY BIOENGINEERING PROJECT PERSONNEL:
@@ -218,6 +219,7 @@ scene notice
     read Press enter when you're done reading.
 
 scene manufacture_hallway
+    art corridor
     > You walk down the corridor to your left.
     wait 3
     > As you walk you notice a screen displaying a message.
@@ -229,6 +231,7 @@ scene manufacture_hallway
     wait 3
     > You walk through them.
     wait 3
+    art materials_room
     > You enter a large room full of machinery not unlike the factory you work at.
     > However, there are also large scientific machines present.
     wait 8
@@ -237,6 +240,7 @@ scene manufacture_hallway
     goto manufacture_choice
 
 scene manufacture_choice
+    backdrop materials_room
     > What would you like to do?
     choose I would like to...
         * Investigate the area.
@@ -263,6 +267,7 @@ scene manufacturing_room
     wait 4
     > Nearly like something out of a science fiction movie.
     wait 9
+    art plasma_gun
     > Against the left wall is an arrangement of what seems to be ray beams, each with their own label.
     wait 3
     > They look like guns with a large coil over the center of it and an exceptionally long barrel.
@@ -338,6 +343,7 @@ scene plasma_choice_one
             goto plasma_choice_one
 
 scene research_hallway
+    art corridor
     > You walk down the corridor to your right.
     wait 3
     > As you walk you notice a screen displaying a message.
@@ -352,6 +358,7 @@ scene research_hallway
     goto research_doors
 
 scene research_doors
+    backdrop corridor
     > What would you like to do?
     choose I would like to...
         * Investigate the rooms.
@@ -371,6 +378,7 @@ scene search_research_rooms
     wait 6
     > You step inside.
     wait 3
+    art living_plank
     > Upon entering you notice a plank of wood surrounded by a plethora of machines.
     > There are tubes stuck into it, and monitors buzzing behind it.
     > Most noticeably, the plank is glowing and pulsating with a soft light at irregular intervals.
@@ -384,7 +392,7 @@ scene search_research_rooms
     wait 3
     > This is what it says:
     wait 3
-    page alexandra
+    page alexandra as letter_to_try
     art binary
     > Dr. Try, I couldn't agree more.
     > For the sake of urgency I am opting to write out to you instead of encoding my message.
@@ -407,6 +415,7 @@ scene search_research_rooms
     goto research_base_main_room_choice
 
 scene ops_hallway
+    art corridor
     > You walk down the corridor in front of you.
     wait 3
     > As you walk you notice a screen displaying a message.
@@ -423,6 +432,7 @@ scene ops_hallway
     goto ops_doors
 
 scene ops_doors
+    backdrop corridor
     > What would you like to do?
     choose I would like to...
         * Enter the door to your left.
@@ -440,6 +450,7 @@ scene ops_doors
             goto ops_doors
 
 scene ops_office
+    art ops_office
     > Before you is a room with rows of computers, with a large monitor on the wall across from you.
     wait 3
     > What would you like to do?
@@ -472,7 +483,7 @@ scene search_ops_office
 
 scene ops_message_one
     > This is what it reads:
-    page report
+    page report as letter_to_mary
     art letterhead
     > 11/03/2004
     > Director Mary,
@@ -491,11 +502,13 @@ scene ops_message_one
     read Press enter when you're done reading.
 
 scene cabinet_room
+    art cabinets
     > Before you are rows upon rows of filing cabinets.
     wait 3
     goto advanced_cabinet
 
 scene advanced_cabinet
+    backdrop cabinets
     > The rows of cabinets seem endless. They are numbered 001 to 500.
     wait 3
     > What would you like to do?
@@ -535,7 +548,7 @@ scene cabinet_306
     >
     > This is what it says:
     wait 6
-    page report
+    page report as memo
     > Mrs. G.,
     > I have looked into your request.
     > I regret to inform you that it is impossible to destroy it.
@@ -552,7 +565,7 @@ scene cabinet_094
     >
     > This is what it says:
     wait 8
-    page report torn
+    page report torn as ripped_report
     > The transition between a fully ionized plasma and a partially ionized plasma, and vice versa, is often discontinuous. When the input energy to the plasma increases gradually, the degree of ionization jumps suddenly from a fraction of 1 percent to full ionization.
     > Under certain conditions, the border between a fully ionized and a weakly ionized plasma is very sharp.
     > Therefore, an exposure to the fully ionized plasma would result in significant decay.

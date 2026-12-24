@@ -10,7 +10,7 @@ import copy
 import hashlib
 from dataclasses import dataclass, field
 
-from .story import StoryError
+from .story import StoryError, parse_page
 
 FIRST_SCENE = "main"
 DEATH_SCENE = "game_over"
@@ -111,6 +111,13 @@ class Choose:
 class Ask:
     """Answer with whatever the player typed."""
     prompt: str
+    codes: tuple = ()       # the right answers, for a keypad to turn green
+
+
+@dataclass
+class Open:
+    """Opens the load or documents screen."""
+    screen: str
 
 
 @dataclass
@@ -121,6 +128,7 @@ class State:
     memories: dict = field(default_factory=dict)
     endings: list = field(default_factory=list)
     written: list = field(default_factory=list)     # endings in the player's own journal
+    found: list = field(default_factory=list)       # documents that have been read
     solved: list = field(default_factory=list)      # endings the player knows how to avoid
 
 
@@ -137,6 +145,7 @@ class Game:
         self.on_page = False
         self.recent = []            # what was said since the last choice
         self.checkpoint = None      # the night as it was at the last choice
+        self.saves = 0              # how many save slots are in use
         self.saved_night = None     # a checkpoint from an earlier session
         self.carried = ([], {})     # items and memories the last death left you
         self._index_steps()
@@ -178,6 +187,10 @@ class Game:
             return len(self.state.endings)
         if name == "written":
             return len(self.state.written)
+        if name == "documents":
+            return len(self.state.found)
+        if name == "saves":
+            return self.saves
         if name == "unwritten":
             return len(set(self.state.endings) - set(self.state.written))
         if name == "checkpoint":
@@ -248,13 +261,18 @@ class Game:
             "marks": self.state.marks, "memories": self.state.memories,
             "numbers": {k: v for k, v in self.state.numbers.items() if k not in LASTING},
             "music": self.music, "art": self.art,
-            "mood": self.mood, "recent": self.recent})
+            "mood": self.mood, "recent": self.recent, "fingerprint": self.fingerprint})
 
     def _return_to(self, moment):
         moment = copy.deepcopy(moment)
-        self.calls = [[[self._steps_at[address], at] for address, at in frames]
-                      for frames in moment["calls"]]
-        self.scene = self.story.scenes[moment["scene"]]
+        if moment.get("fingerprint", self.fingerprint) == self.fingerprint:
+            self.calls = [[[self._steps_at[address], at] for address, at in frames]
+                          for frames in moment["calls"]]
+            self.scene = self.story.scenes[moment["scene"]]
+        else:       # saved by another version of the story: start its scene again
+            name = moment["calls"][0][0][0].partition("/")[0]
+            self.calls, moment["recent"] = [], []
+            self._enter(name if name in self.story.scenes else "bus_stop")
         state = self.state
         state.items, state.marks = moment["items"], moment["marks"]
         state.memories = moment["memories"]
@@ -268,13 +286,18 @@ class Game:
             yield Mood(self.mood)
         if moment["music"]:
             yield Music(*moment["music"])
-        if moment["art"]:
+        if moment["art"] in self.story.art:
             yield Backdrop(moment["art"])
         for line in list(self.recent):
             yield Say(line)
         steps, at = self.calls[-1][-1]
-        if steps[at].seconds:
+        if steps[at].kind == "choose" and steps[at].seconds:
             yield Read("Press enter when you're ready to run.")
+
+    def play_from(self, night):
+        """Like play(), but starts from a saved night."""
+        yield from self._return_to(night)
+        yield from self.play()
 
     def _do_rewind(self, step):
         yield from self._return_to(self.checkpoint)
@@ -289,7 +312,7 @@ class Game:
         items, memories = self.carried
         return {
             "endings": self.state.endings, "written": self.state.written,
-            "solved": self.state.solved,
+            "solved": self.state.solved, "found": self.state.found,
             "numbers": {k: v for k, v in self.state.numbers.items() if k in LASTING},
             "items": items, "memories": memories, "fingerprint": self.fingerprint,
             "night": self.checkpoint if in_a_night else self.saved_night,
@@ -303,8 +326,10 @@ class Game:
         self.state.items = list(saved.get("items", []))
         self.state.memories = dict(saved.get("memories", {}))
         self.carried = (list(self.state.items), copy.deepcopy(self.state.memories))
-        if saved.get("fingerprint") == self.fingerprint:   # the story hasn't been edited
-            self.saved_night = saved.get("night")
+        self.state.found = [n for n in saved.get("found", []) if n in self.story.documents]
+        self.saved_night = saved.get("night")
+        if self.saved_night:
+            self.saved_night.setdefault("fingerprint", saved.get("fingerprint"))
 
     def _fill_in(self, text):
         if "{" not in text or not self.ending:
@@ -320,9 +345,27 @@ class Game:
             yield Say(line)
 
     def _do_page(self, step):
-        style, _, torn = step.value.partition(" ")
+        style, torn, name = parse_page(step.value)
         self.on_page = True
-        yield Page(style, torn == "torn")
+        self._find(name)
+        yield Page(style, torn)
+
+    def _find(self, name):
+        if name not in self.state.found:
+            self.state.found.append(name)
+
+    def read_document(self, document):
+        """What is written on a document, for the Documents screen."""
+        for step in document.steps:
+            if step.kind == "say":
+                yield Say(step.value)
+            elif step.kind == "art":
+                yield Art(step.value)
+            elif step.kind == "list":
+                yield from self._do_list(step)
+
+    def _do_open(self, step):
+        yield Open(step.value)
 
     def _do_mood(self, step):
         self.mood = step.value
@@ -436,6 +479,7 @@ class Game:
         for number in self.state.endings:
             if number not in self.state.written:
                 self.state.written.append(number)
+        self._find("own_entries")
         yield from ()
 
     def _do_solve(self, step):
@@ -493,6 +537,11 @@ class Game:
 
     def _do_ask(self, step):
         answer = yield Ask(step.value)
+        self._pick_case(step, answer)
+
+    def _do_keypad(self, step):
+        codes = tuple(test for test, _ in step.cases if test.isdigit())
+        answer = yield Ask(step.value, codes)
         self._pick_case(step, answer)
 
     def _do_offer(self, step):

@@ -38,17 +38,29 @@ class Ending:
 
 
 @dataclass
+class Document:
+    """A paper the player can find and read again from the Documents screen."""
+    name: str
+    group: str
+    title: str
+    style: str = ""
+    torn: bool = False
+    steps: list = field(default_factory=list)
+
+
+@dataclass
 class Story:
     scenes: dict
     art: dict
     endings: dict
+    documents: dict = field(default_factory=dict)
 
 
 SIMPLE = {"goto", "call", "give", "take", "mark", "unmark", "art", "backdrop",
           "wait", "fadeout", "volume", "music", "count", "video", "read",
           "die", "ending", "list", "silence", "replay", "start", "rewind", "resume",
-          "remember", "forget", "page", "mood", "write", "solve"}
-MENUS = {"ask", "offer", "pick"}
+          "remember", "forget", "page", "mood", "write", "solve", "open"}
+MENUS = {"ask", "keypad", "offer", "pick"}
 
 
 # --- conditions -------------------------------------------------------------
@@ -170,6 +182,40 @@ def parse_endings(text):
     return endings
 
 
+def parse_page(text):
+    """"report torn as memo" -> ("report", True, "memo")."""
+    style, _, name = text.partition(" as ")
+    style, _, torn = style.partition(" ")
+    return style, torn == "torn", name.strip()
+
+
+def parse_documents(text):
+    documents = {}
+    for line in text.splitlines():
+        if line.strip() and not line.startswith("#"):
+            name, group, title = (p.strip() for p in line.split("|"))
+            documents[name] = Document(name, group, title)
+    return documents
+
+
+def collect_documents(steps, documents):
+    """Finds each "page ... as NAME" and keeps what is written on it, up to the "read"."""
+    for n, step in enumerate(steps):
+        if step.kind == "page":
+            style, torn, name = parse_page(step.value)
+            if name not in documents:
+                raise StoryError(f"{step.where}: '{name}' is not in documents.txt")
+            document = documents[name]
+            document.style, document.torn = style, torn
+            document.steps = []
+            for line in steps[n + 1:]:
+                if line.kind == "read":
+                    break
+                document.steps.append(line)
+        for block in [b for _, b in step.cases] + [step.otherwise, step.timeout]:
+            collect_documents(block or [], documents)
+
+
 def load_story(folder):
     """Loads story/*.story, story/endings.txt and art/*.txt from `folder`."""
     folder = Path(folder)
@@ -182,4 +228,7 @@ def load_story(folder):
     art = {p.stem: p.read_text(encoding="utf-8").rstrip("\n")
            for p in (folder / "art").glob("*.txt")}
     endings = parse_endings((folder / "story" / "endings.txt").read_text(encoding="utf-8"))
-    return Story(scenes, art, endings)
+    documents = parse_documents((folder / "story" / "documents.txt").read_text(encoding="utf-8"))
+    for scene in scenes.values():
+        collect_documents(scene.steps, documents)
+    return Story(scenes, art, endings, documents)

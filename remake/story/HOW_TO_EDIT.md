@@ -34,11 +34,11 @@ Lines starting with `#` are notes for you.
 | `music NAME loop` | Plays `assets/audio/NAME.ogg`. Use `once` to play it one time. Add `volume 0.6` for quieter. |
 | `silence`, `fadeout 3` | Stops the music, or fades it over 3 seconds. |
 | `mood danger` | Changes the window's colours until the player moves to another place. The moods are in `trees/look.py`. |
-| `page margaret` | Opens a sheet of paper. The text after it is written on the paper, until the next `read`. Add `torn` for a ripped-out page. |
+| `page margaret` | Opens a sheet of paper. The text after it is written on the paper, until the next `read`. Add `torn` for a ripped-out page, and `as NAME` to file it on the Documents screen (list the name in `documents.txt`). |
 | `read Press enter when ready.` | Waits until the player has finished reading. |
 
 Kinds of `page`: `maggie_child`, `maggie_older`, `margaret_1985`, `margaret` and `margaret_lost` (one person,
-growing up), `alexandra` (the lab), `player`, `report` (typed) and `newspaper` (the first line is the headline).
+growing up), `alexandra` (the lab), `player`, `report` (typed), `rules` (a sign), `sketch`, `girl`, `floor` and `newspaper` (the first line is the headline).
 
 ## Remembering things
 
@@ -60,6 +60,7 @@ ending has been found), `steps > 7`, `endings = 0`. Join them with `not`, `and`,
 | `choose PROMPT within 4` | A menu with 4 seconds to answer. Put what happens after that under `timeout`. |
 | `otherwise` | What happens for a number that isn't on the menu. |
 | `ask PROMPT` | The player types. Use `when some words`, `when blank`, `when anything`. |
+| `keypad PROMPT` | A number lock. Use `when 1234` for the right code. |
 | `offer PROMPT` | The player picks something they carry. Use `when ITEM`. |
 | `goto SCENE` | Moves to another scene. |
 | `call SCENE` | Plays another scene, then comes back. |
@@ -68,6 +69,8 @@ ending has been found), `steps > 7`, `endings = 0`. Join them with `not`, `and`,
 The endings are in `endings.txt`: number, title, hint, what the player writes about it in the
 notebook, and what that entry says once they have worked it out, separated by `|`.
 
+Pauses stretch by themselves when there is a lot to read, so `wait` only needs to set the mood.
+
 After a change, start the game with `python play.py`. If something doesn't fit, the message
 names the file and line. `python -m unittest discover tests` checks the whole story.
-A player's half-finished night can't be resumed after the story changes; endings are kept.
+After the story changes, a saved night starts again from the beginning of its scene.
